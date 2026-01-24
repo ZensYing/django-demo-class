@@ -2,7 +2,7 @@ services:
   web:
     build: .
     container_name: feedback_monitor_web
-    command: gunicorn --workers 3 --threads 2 --bind 0.0.0.0:8000 --access-logfile - feedback_monitor.wsgi:application
+    command: sh -c "python manage.py collectstatic --noinput && gunicorn --workers 3 --threads 2 --bind 0.0.0.0:8000 --access-logfile - feedback_monitor.wsgi:application"
     volumes:
       # Mount the current directory (including db.sqlite3)
       - .:/app
