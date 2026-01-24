@@ -1,0 +1,81 @@
+{% extends 'feedback/base.html' %}
+{% block title %}បញ្ជីភូមិ - Villages{% endblock %}
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">ភូមិ</h1>
+        <p class="text-gray-600">គ្រប់គ្រងភូមិទាំងអស់</p>
+    </div>
+    <a href="{% url 'citizen:village_create' %}"
+        class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">បន្ថែមភូមិថ្មី</a>
+</div>
+<div class="bg-white rounded-xl shadow-sm p-4 mb-6 border border-gray-100">
+    <form method="get" class="flex gap-4">
+        <input type="text" name="search" value="{{ search }}" placeholder="ស្វែងរក..."
+            class="flex-1 px-4 py-2 border border-gray-300 rounded-lg">
+        <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg">ស្វែងរក</button>
+    </form>
+</div>
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    {% if villages %}
+    <table class="w-full">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ឈ្មោះភូមិ</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ឃុំ/សង្កាត់</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ស្រុក/ខណ្ឌ</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ខេត្ត</th>
+                <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase">សកម្មភាព</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for village in villages %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 text-sm font-medium text-gray-800">{{ village.village_name }}</td>
+                <td class="px-6 py-4 text-sm text-gray-600">{{ village.commune.commune_name }}</td>
+                <td class="px-6 py-4 text-sm text-gray-600">{{ village.commune.district.district_name }}</td>
+                <td class="px-6 py-4 text-sm text-gray-600">{{ village.commune.district.province.province_name }}</td>
+                <td class="px-6 py-4">
+                    <div class="flex items-center justify-end gap-2">
+                        <a href="{% url 'citizen:village_edit' pk=village.pk %}"
+                            class="p-2 text-yellow-600 hover:bg-yellow-50 rounded-lg"><svg class="w-5 h-5" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                                </path>
+                            </svg></a>
+                        <a href="{% url 'citizen:village_delete' pk=village.pk %}"
+                            class="p-2 text-red-600 hover:bg-red-50 rounded-lg"><svg class="w-5 h-5" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                </path>
+                            </svg></a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if villages.has_other_pages %}
+    <div class="px-6 py-4 border-t flex justify-between items-center">
+        <p class="text-sm text-gray-600">បង្ហាញ {{ villages.start_index }}-{{ villages.end_index }} នៃ {{
+            villages.paginator.count }}</p>
+        <div class="flex gap-2">
+            {% if villages.has_previous %}<a href="?page={{ villages.previous_page_number }}&search={{ search }}"
+                class="px-3 py-1 border rounded-lg">មុន</a>{% endif %}
+            <span class="px-3 py-1 bg-blue-600 text-white rounded-lg">{{ villages.number }}</span>
+            {% if villages.has_next %}<a href="?page={{ villages.next_page_number }}&search={{ search }}"
+                class="px-3 py-1 border rounded-lg">បន្ទាប់</a>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="text-center py-12">
+        <h3 class="text-lg font-medium text-gray-800 mb-2">មិនមានភូមិ</h3>
+        <a href="{% url 'citizen:village_create' %}"
+            class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg">បន្ថែមភូមិថ្មី</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

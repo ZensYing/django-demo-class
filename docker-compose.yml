@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: feedback_monitor_web
+    command: gunicorn --bind 0.0.0.0:8000 feedback_monitor.wsgi:application
+    volumes:
+      # Mount the current directory (including db.sqlite3)
+      - .:/app
+      # Persist static and media separately if needed, but the bind mount covers it
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=False
+      - ALLOWED_HOSTS=*
+      # Add other env vars here

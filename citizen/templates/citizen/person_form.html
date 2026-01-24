@@ -1,0 +1,149 @@
+{% extends 'feedback/base.html' %}
+
+{% block title %}{{ title }} - Citizen Management{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <a href="{% url 'citizen:person_list' %}"
+        class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-4">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
+            </path>
+        </svg>
+        ត្រឡប់ទៅបញ្ជីប្រជាពលរដ្ឋ
+    </a>
+    <h1 class="text-3xl font-bold text-gray-800">{{ title }}</h1>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Person Type -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.person_type.label }}</label>
+                {{ form.person_type }}
+                {% if form.person_type.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.person_type.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Nationality -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.nationality.label }}</label>
+                {{ form.nationality }}
+                {% if form.nationality.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.nationality.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Name Khmer -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.name_kh.label }} <span
+                        class="text-red-500">*</span></label>
+                {{ form.name_kh }}
+                {% if form.name_kh.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.name_kh.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Name English -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.name_en.label }}</label>
+                {{ form.name_en }}
+                {% if form.name_en.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.name_en.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Sex -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.sex.label }} <span
+                        class="text-red-500">*</span></label>
+                {{ form.sex }}
+                {% if form.sex.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.sex.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Date of Birth -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.dob.label }} <span
+                        class="text-red-500">*</span></label>
+                {{ form.dob }}
+                {% if form.dob.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.dob.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Phone 1 -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.phone1.label }}</label>
+                {{ form.phone1 }}
+                {% if form.phone1.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.phone1.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Phone 2 -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.phone2.label }}</label>
+                {{ form.phone2 }}
+                {% if form.phone2.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.phone2.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- ID Card -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.id_card_kh.label }}</label>
+                {{ form.id_card_kh }}
+                {% if form.id_card_kh.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.id_card_kh.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Passport -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.passport.label }}</label>
+                {{ form.passport }}
+                {% if form.passport.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.passport.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Map Location -->
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.map_location.label }}</label>
+                {{ form.map_location }}
+                {% if form.map_location.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.map_location.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Photo -->
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.photo.label }}</label>
+                {% if person and person.photo %}
+                <div class="mb-4">
+                    <img src="{{ person.photo.url }}" alt="Current photo" class="w-32 h-32 object-cover rounded-lg">
+                    <p class="text-sm text-gray-500 mt-2">រូបថតបច្ចុប្បន្ន</p>
+                </div>
+                {% endif %}
+                {{ form.photo }}
+                {% if form.photo.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.photo.errors.0 }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="mt-8 flex items-center justify-end gap-4">
+            <a href="{% url 'citizen:person_list' %}"
+                class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">បោះបង់</a>
+            <button type="submit"
+                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">{{ button_text }}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

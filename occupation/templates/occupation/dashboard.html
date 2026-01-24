@@ -1,0 +1,46 @@
+{% extends 'feedback/base.html' %}
+{% block title %}Occupation Management{% endblock %}
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">Occupation Management Dashboard</h1>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <p class="text-sm text-gray-500 mb-1">Total Occupations</p>
+        <p class="text-3xl font-bold text-gray-800">{{ total_occupations }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <p class="text-sm text-gray-500 mb-1">Occupation Types</p>
+        <p class="text-3xl font-bold text-gray-800">{{ total_occupation_types }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <p class="text-sm text-gray-500 mb-1">Income Ranges</p>
+        <p class="text-3xl font-bold text-gray-800">{{ total_profits }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <p class="text-sm text-gray-500 mb-1">Occupation Name Types</p>
+        <p class="text-3xl font-bold text-gray-800">{{ total_occupation_name_types }}</p>
+    </div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h2>
+        <div class="grid grid-cols-2 gap-4">
+            <a href="{% url 'occupation:occupation_create' %}" class="p-4 bg-blue-50 rounded-lg hover:bg-blue-100">Add Occupation</a>
+            <a href="{% url 'occupation:occupation_type_create' %}" class="p-4 bg-green-50 rounded-lg hover:bg-green-100">Add Type</a>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Recent Occupations</h2>
+        {% if recent_occupations %}
+        <ul class="space-y-2">
+            {% for occ in recent_occupations %}
+            <li class="p-3 bg-gray-50 rounded-lg">{{ occ.person.name_kh }} - {{ occ.occupation_type }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-gray-500">No occupations yet</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

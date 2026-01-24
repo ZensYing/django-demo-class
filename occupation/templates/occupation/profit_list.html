@@ -1,0 +1,29 @@
+{% extends 'feedback/base.html' %}
+{% block title %}Income Ranges{% endblock %}
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <h1 class="text-3xl font-bold text-gray-800">Income Ranges</h1>
+    <a href="{% url 'occupation:profit_create' %}" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg">Add New</a>
+</div>
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    {% if profits %}
+    <table class="w-full">
+        <thead class="bg-gray-50"><tr><th class="px-6 py-3 text-left text-xs font-semibold text-gray-500">ID</th><th class="px-6 py-3 text-left text-xs font-semibold text-gray-500">Name</th><th class="px-6 py-3 text-right text-xs font-semibold text-gray-500">Actions</th></tr></thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for item in profits %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 text-sm text-gray-600">{{ item.profit_id }}</td>
+                <td class="px-6 py-4 text-sm font-medium text-gray-800">{{ item.profit_name }}</td>
+                <td class="px-6 py-4 text-right">
+                    <a href="{% url 'occupation:profit_edit' pk=item.pk %}" class="text-yellow-600">Edit</a>
+                    <a href="{% url 'occupation:profit_delete' pk=item.pk %}" class="text-red-600 ml-2">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-12"><p class="text-gray-500">No income ranges found</p></div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'feedback/base.html' %}
+{% block title %}Occupation Detail{% endblock %}
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div>
+        <a href="{% url 'occupation:occupation_list' %}" class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-4">Back to List</a>
+        <h1 class="text-3xl font-bold text-gray-800">Occupation Detail</h1>
+    </div>
+    <div class="flex gap-2">
+        <a href="{% url 'occupation:occupation_edit' pk=occupation.pk %}" class="px-4 py-2 bg-yellow-500 text-white rounded-lg">Edit</a>
+        <a href="{% url 'occupation:occupation_delete' pk=occupation.pk %}" class="px-4 py-2 bg-red-600 text-white rounded-lg">Delete</a>
+    </div>
+</div>
+<div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div><p class="text-sm text-gray-500">Person</p><p class="text-lg font-medium text-gray-800">{{ occupation.person.name_kh }}</p></div>
+        <div><p class="text-sm text-gray-500">Occupation Type</p><p class="text-lg font-medium text-gray-800">{{ occupation.occupation_type.occupation_type_name|default:"-" }}</p></div>
+        <div><p class="text-sm text-gray-500">Occupation Name Type</p><p class="text-lg font-medium text-gray-800">{{ occupation.occupation_name_type.occupation_name_type|default:"-" }}</p></div>
+        <div><p class="text-sm text-gray-500">Income Range</p><p class="text-lg font-medium text-gray-800">{{ occupation.profit.profit_name|default:"-" }}</p></div>
+        <div><p class="text-sm text-gray-500">Created At</p><p class="text-lg font-medium text-gray-800">{{ occupation.created_at|date:"d/m/Y H:i" }}</p></div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends 'feedback/base.html' %}
+
+{% block title %}Feedback #{{ feedback.feedback_id }} - Feedback Monitor{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-800">Feedback Details</h1>
+        <p class="text-sm text-gray-500 mt-1">Dashboard / Feedbacks / #{{ feedback.feedback_id }}</p>
+    </div>
+    <div class="flex items-center gap-2">
+        <a href="{% url 'feedback_edit' feedback.feedback_id %}" class="inline-flex items-center gap-2 bg-blue-800 text-white text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-blue-900">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+            </svg>
+            Edit
+        </a>
+        <a href="{% url 'feedback_delete' feedback.feedback_id %}" class="inline-flex items-center gap-2 bg-red-600 text-white text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-red-700">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            Delete
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Main Content -->
+        <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="bg-blue-800 text-white text-xs font-semibold px-2 py-1 rounded">#{{ feedback.feedback_id }}</span>
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-1 rounded">{{ feedback.feedback_type.name }}</span>
+            </div>
+            
+            <h3 class="font-bold text-gray-800 mb-3">Description</h3>
+            <div class="p-4 bg-gray-50 rounded-lg whitespace-pre-wrap text-gray-700">{{ feedback.description }}</div>
+        </div>
+        
+        <!-- Attachments -->
+        <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-gray-800">Attachments ({{ feedback.attachments.count }})</h3>
+                <a href="{% url 'attachment_add' feedback.feedback_id %}" class="inline-flex items-center gap-1 bg-blue-800 text-white text-sm font-medium px-3 py-1.5 rounded-lg hover:bg-blue-900">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    Add
+                </a>
+            </div>
+            
+            {% if feedback.attachments.all %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {% for attachment in feedback.attachments.all %}
+                <div class="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 bg-blue-800 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="font-medium text-gray-800 truncate">{{ attachment.doc_attach_name }}</div>
+                            <div class="text-xs text-gray-500">{{ attachment.created_at|date:"M d, Y" }}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 flex-shrink-0">
+                        <a href="{% url 'attachment_download' attachment.feedback_doc_attach_id %}" class="p-2 text-green-600 hover:bg-green-50 rounded">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                        </a>
+                        <form method="post" action="{% url 'attachment_delete' attachment.feedback_doc_attach_id %}" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" onclick="return confirm('Delete this attachment?');" class="p-2 text-red-600 hover:bg-red-50 rounded">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-8">
+                <svg class="w-10 h-10 text-gray-300 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+                </svg>
+                <p class="text-gray-500">No attachments yet</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="space-y-6">
+        <!-- Info -->
+        <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+            <h3 class="font-bold text-gray-800 mb-4">Information</h3>
+            <div class="space-y-4">
+                <div>
+                    <div class="text-xs text-gray-500 mb-1">Feedback ID</div>
+                    <div class="font-medium text-gray-800">#{{ feedback.feedback_id }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-gray-500 mb-1">Type</div>
+                    <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-1 rounded">{{ feedback.feedback_type.name }}</span>
+                </div>
+                <div>
+                    <div class="text-xs text-gray-500 mb-1">Created At</div>
+                    <div class="font-medium text-gray-800">{{ feedback.created_at|date:"F d, Y" }}</div>
+                    <div class="text-xs text-gray-500">{{ feedback.created_at|time:"H:i" }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-gray-500 mb-1">Last Updated</div>
+                    <div class="font-medium text-gray-800">{{ feedback.updated_at|date:"F d, Y" }}</div>
+                    <div class="text-xs text-gray-500">{{ feedback.updated_at|time:"H:i" }}</div>
+                </div>
+                <div>
+                    <div class="text-xs text-gray-500 mb-1">Attachments</div>
+                    <div class="font-medium text-gray-800">{{ feedback.attachments.count }} file(s)</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+            <h3 class="font-bold text-gray-800 mb-4">Quick Actions</h3>
+            <div class="space-y-2">
+                <a href="{% url 'attachment_add' feedback.feedback_id %}" class="flex items-center justify-center gap-2 w-full bg-blue-800 text-white text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-blue-900">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                    </svg>
+                    Add Attachment
+                </a>
+                <a href="{% url 'feedback_list' %}" class="flex items-center justify-center gap-2 w-full bg-gray-100 text-gray-700 text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-gray-200">
+                    ← Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

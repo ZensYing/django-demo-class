@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+env/
+venv/
+.env
+.DS_Store
+*.log
+staticfiles/
+media/
+# db.sqlite3 is INTENTIONALLY OMITTED to match user request

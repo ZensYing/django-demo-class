@@ -1,0 +1,80 @@
+{% extends 'feedback/base.html' %}
+
+{% block title %}ប្រភេទប្រជាពលរដ្ឋ - Person Types{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">ប្រភេទប្រជាពលរដ្ឋ</h1>
+        <p class="text-gray-600">គ្រប់គ្រងប្រភេទប្រជាពលរដ្ឋទាំងអស់</p>
+    </div>
+    <a href="{% url 'citizen:person_type_create' %}"
+        class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+        </svg>
+        បន្ថែមថ្មី
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm p-4 mb-6 border border-gray-100">
+    <form method="get" class="flex gap-4">
+        <input type="text" name="search" value="{{ search }}" placeholder="ស្វែងរក..."
+            class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        <button type="submit"
+            class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">ស្វែងរក</button>
+    </form>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    {% if person_types %}
+    <table class="w-full">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">លេខរៀង</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ឈ្មោះប្រភេទប្រជាពលរដ្ឋ</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">កាលបរិច្ឆេទបង្កើត</th>
+                <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase">សកម្មភាព</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for item in person_types %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 text-sm text-gray-600">{{ item.person_type_id }}</td>
+                <td class="px-6 py-4 text-sm font-medium text-gray-800">{{ item.person_type_name }}</td>
+                <td class="px-6 py-4 text-sm text-gray-600">{{ item.created_at|date:"d/m/Y H:i" }}</td>
+                <td class="px-6 py-4">
+                    <div class="flex items-center justify-end gap-2">
+                        <a href="{% url 'citizen:person_type_edit' pk=item.pk %}"
+                            class="p-2 text-yellow-600 hover:bg-yellow-50 rounded-lg" title="កែប្រែ">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                                </path>
+                            </svg>
+                        </a>
+                        <a href="{% url 'citizen:person_type_delete' pk=item.pk %}"
+                            class="p-2 text-red-600 hover:bg-red-50 rounded-lg" title="លុប">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                </path>
+                            </svg>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-12">
+        <h3 class="text-lg font-medium text-gray-800 mb-2">មិនមានទិន្នន័យ</h3>
+        <a href="{% url 'citizen:person_type_create' %}"
+            class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+            បន្ថែមថ្មី
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
