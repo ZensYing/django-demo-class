@@ -1,0 +1,76 @@
+{% extends 'feedback/base.html' %}
+{% load static %}
+
+{% block title %}បិទ 2FA - Gov KH{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <!-- Warning Header -->
+    <div class="bg-gradient-to-r from-red-600 to-red-700 rounded-2xl p-8 mb-8 shadow-xl">
+        <div class="flex items-center gap-6">
+            <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                    </path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-white mb-1">បិទការផ្ទៀងផ្ទាត់ពីរជំហាន</h1>
+                <p class="text-red-100">សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Card -->
+    <div class="bg-white rounded-2xl shadow-lg border border-red-200 overflow-hidden">
+        <div class="p-6 bg-red-50 border-b border-red-200">
+            <div class="flex items-start gap-3">
+                <svg class="w-6 h-6 text-red-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636">
+                    </path>
+                </svg>
+                <div>
+                    <h3 class="font-semibold text-red-800 mb-1">ព្រមាន!</h3>
+                    <p class="text-sm text-red-700">
+                        ការបិទ 2FA នឹងធ្វើឱ្យគណនីរបស់អ្នកមិនមានសុវត្ថិភាព។
+                        ហេកឃឺអាចចូលប្រើគណនីរបស់អ្នកបានដោយគ្រាន់តែដឹងពាក្យសម្ងាត់។
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6">
+            <p class="text-gray-600 text-sm mb-6">
+                អ្នកពិតជាចង់បិទការផ្ទៀងផ្ទាត់ពីរជំហានមែនទេ?
+                យើងណែនាំយ៉ាងខ្លាំងឱ្យរក្សាមុខងារនេះ។
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button type="submit"
+                        class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors font-semibold">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                            </path>
+                        </svg>
+                        បាទ/ចាស បិទ 2FA
+                    </button>
+                    <a href="{% url 'two_factor:profile' %}"
+                        class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-colors font-semibold">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                        បោះបង់
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,372 @@
+{% extends 'feedback/base.html' %}
+{% load static %}
+
+{% block title %}សុវត្ថិភាពគណនី - Gov KH{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-blue-900 to-blue-800 rounded-2xl p-8 mb-8 shadow-xl">
+        <div class="flex items-center gap-6">
+            <div class="w-20 h-20 bg-white/20 rounded-2xl flex items-center justify-center">
+                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z">
+                    </path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold text-white mb-2">សុវត្ថិភាពគណនី</h1>
+                <p class="text-blue-200">គ្រប់គ្រងការផ្ទៀងផ្ទាត់ពីរជំហាន និងការកំណត់សុវត្ថិភាព</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2FA Status Card -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 mb-6 overflow-hidden">
+        <div class="p-6 border-b border-gray-100">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z">
+                            </path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800">ការផ្ទៀងផ្ទាត់ពីរជំហាន (2FA)</h2>
+                        <p class="text-sm text-gray-500">វិធីសាស្ត្រចម្បង៖ កម្មវិធី Authenticator</p>
+                    </div>
+                </div>
+                {% if default_device %}
+                <span
+                    class="px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-semibold flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                    បើកដំណើរការ
+                </span>
+                {% else %}
+                <span
+                    class="px-4 py-2 bg-red-100 text-red-700 rounded-full text-sm font-semibold flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                    មិនទាន់បើក
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="p-6 bg-gray-50">
+            <p class="text-gray-600 text-sm mb-4">
+                ការផ្ទៀងផ្ទាត់ពីរជំហានបន្ថែមស្រទាប់សុវត្ថិភាពបន្ថែមទៀតទៅគណនីរបស់អ្នក។
+                នៅពេលអ្នកចូល អ្នកនឹងត្រូវបញ្ចូលលេខកូដពីកម្មវិធី Authenticator របស់អ្នក។
+            </p>
+            {% if not default_device %}
+            <a href="{% url 'two_factor:setup' %}"
+                class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-semibold">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                បើកដំណើរការ 2FA
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Backup Tokens Card -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 mb-6 overflow-hidden">
+        <div class="p-6 border-b border-gray-100">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center">
+                    <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z">
+                        </path>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">លេខកូដបម្រុង</h2>
+                    <p class="text-sm text-gray-500">ប្រើប្រាស់នៅពេលដែលអ្នកមិនអាចចូលប្រើកម្មវិធី Authenticator បាន</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6">
+            {% if default_device %}
+            <p class="text-gray-600 text-sm mb-4">
+                ប្រសិនបើអ្នកមិនអាចចូលប្រើឧបករណ៍របស់អ្នក អ្នកអាចប្រើលេខកូដបម្រុងដើម្បីចូលគណនី។
+                {% if backup_tokens %}
+                អ្នកមានលេខកូដបម្រុង <strong class="text-blue-600">{{ backup_tokens }} កូដ</strong> នៅសល់។
+                {% endif %}
+            </p>
+            <button onclick="openBackupModal()"
+                class="inline-flex items-center gap-2 px-6 py-3 bg-yellow-500 text-white rounded-xl hover:bg-yellow-600 transition-colors font-semibold">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                    </path>
+                </svg>
+                បង្ហាញលេខកូដបម្រុង
+            </button>
+            {% else %}
+            <p class="text-gray-500 text-sm">សូមបើកដំណើរការ 2FA ជាមុនសិន ដើម្បីទទួលបានលេខកូដបម្រុង។</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Disable 2FA Card -->
+    {% if default_device %}
+    <div class="bg-white rounded-2xl shadow-lg border border-red-100 overflow-hidden">
+        <div class="p-6 border-b border-gray-100">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
+                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                        </path>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">បិទការផ្ទៀងផ្ទាត់ពីរជំហាន</h2>
+                    <p class="text-sm text-gray-500">យើងមិនណែនាំឱ្យបិទមុខងារនេះទេ</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6 bg-red-50/50">
+            <p class="text-gray-600 text-sm mb-4">
+                <span class="text-red-600 font-semibold">ព្រមាន៖</span>
+                ការបិទ 2FA នឹងធ្វើឱ្យគណនីរបស់អ្នកងាយរងគ្រោះចំពោះការវាយប្រហារ។
+            </p>
+            <button onclick="openDisableModal()"
+                class="inline-flex items-center gap-2 px-6 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors font-semibold">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636">
+                    </path>
+                </svg>
+                បិទ 2FA
+            </button>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Backup Tokens Modal -->
+<div id="backupModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeBackupModal()"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg relative transform transition-all">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-t-2xl p-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">លេខកូដបម្រុង</h3>
+                            <p class="text-yellow-100 text-sm">រក្សាទុកក្នុងកន្លែងមានសុវត្ថិភាព</p>
+                        </div>
+                    </div>
+                    <button onclick="closeBackupModal()" class="text-white/80 hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6">
+                <div class="bg-blue-50 rounded-xl p-4 mb-6">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-blue-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <p class="text-sm text-blue-700">កូដនីមួយៗអាចប្រើបានតែម្តងប៉ុណ្ណោះ។
+                            បន្ទាប់ពីប្រើរួចវានឹងត្រូវបានលុប។</p>
+                    </div>
+                </div>
+
+                <!-- Backup Codes Grid -->
+                <div class="grid grid-cols-2 gap-3 mb-6" id="backupCodesGrid">
+                    <div class="animate-pulse bg-gray-100 rounded-xl h-14"></div>
+                    <div class="animate-pulse bg-gray-100 rounded-xl h-14"></div>
+                    <div class="animate-pulse bg-gray-100 rounded-xl h-14"></div>
+                    <div class="animate-pulse bg-gray-100 rounded-xl h-14"></div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-3">
+                    <a href="{% url 'two_factor:backup_tokens' %}"
+                        class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-semibold text-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                            </path>
+                        </svg>
+                        បង្កើតកូដថ្មី
+                    </a>
+                    <button onclick="closeBackupModal()"
+                        class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-colors font-semibold text-sm">
+                        បិទ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Warning Footer -->
+            <div class="bg-red-50 rounded-b-2xl p-4 border-t border-red-100">
+                <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 text-red-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                        </path>
+                    </svg>
+                    <p class="text-xs text-red-700">កុំចែករំលែកកូដទាំងនេះជាមួយអ្នកដទៃ!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Disable 2FA Confirmation Modal -->
+<div id="disableModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeDisableModal()"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md relative">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-red-600 to-red-700 rounded-t-2xl p-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">បិទ 2FA</h3>
+                            <p class="text-red-100 text-sm">សកម្មភាពនេះមិនអាចត្រឡប់វិញ</p>
+                        </div>
+                    </div>
+                    <button onclick="closeDisableModal()" class="text-white/80 hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6">
+                <div class="bg-red-50 rounded-xl p-4 mb-6">
+                    <p class="text-sm text-red-700">
+                        <strong>ព្រមាន៖</strong> ការបិទ 2FA នឹងធ្វើឱ្យគណនីរបស់អ្នកមិនមានសុវត្ថិភាព។
+                        ហេកឃឺអាចចូលប្រើគណនីរបស់អ្នកបានដោយគ្រាន់តែដឹងពាក្យសម្ងាត់។
+                    </p>
+                </div>
+
+                <p class="text-gray-600 text-sm mb-6">អ្នកពិតជាចង់បិទការផ្ទៀងផ្ទាត់ពីរជំហានមែនទេ?</p>
+
+                <form method="post" action="{% url 'two_factor:disable' %}">
+                    {% csrf_token %}
+                    <div class="flex gap-3">
+                        <button type="submit"
+                            class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors font-semibold text-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                </path>
+                            </svg>
+                            បាទ/ចាស បិទ 2FA
+                        </button>
+                        <button type="button" onclick="closeDisableModal()"
+                            class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-colors font-semibold text-sm">
+                            បោះបង់
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openBackupModal() {
+        document.getElementById('backupModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        loadBackupCodes();
+    }
+
+    function closeBackupModal() {
+        document.getElementById('backupModal').classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    function openDisableModal() {
+        document.getElementById('disableModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeDisableModal() {
+        document.getElementById('disableModal').classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    function loadBackupCodes() {
+        // Fetch backup codes via AJAX
+        fetch('{% url "two_factor:backup_tokens" %}')
+            .then(response => response.text())
+            .then(html => {
+                // Parse the HTML to extract tokens
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const tokens = doc.querySelectorAll('.font-mono');
+
+                const grid = document.getElementById('backupCodesGrid');
+                grid.innerHTML = '';
+
+                if (tokens.length > 0) {
+                    tokens.forEach(token => {
+                        const div = document.createElement('div');
+                        div.className = 'bg-gray-100 rounded-xl p-4 text-center font-mono text-lg font-bold text-gray-700 tracking-wider';
+                        div.textContent = token.textContent.trim();
+                        grid.appendChild(div);
+                    });
+                } else {
+                    grid.innerHTML = '<div class="col-span-2 text-center py-4 text-gray-500">មិនមានលេខកូដបម្រុង។ សូមបង្កើតថ្មី។</div>';
+                }
+            })
+            .catch(err => {
+                document.getElementById('backupCodesGrid').innerHTML = '<div class="col-span-2 text-center py-4 text-red-500">មិនអាចផ្ទុកកូដបម្រុង</div>';
+            });
+    }
+
+    // Close modals on Escape key
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeBackupModal();
+            closeDisableModal();
+        }
+    });
+</script>
+{% endblock %}

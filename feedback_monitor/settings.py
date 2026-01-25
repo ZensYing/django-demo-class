@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'django_otp.plugins.otp_static',
     'django_otp.plugins.otp_totp',
     'two_factor',
+    'user_sessions',
 ]
 
 MIDDLEWARE = [
@@ -66,6 +67,9 @@ MIDDLEWARE = [
 LOGIN_URL = 'two_factor:login'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = 'two_factor:login'
+
+# Session Engine for device tracking
+SESSION_ENGINE = 'user_sessions.backends.db'
 
 
 ROOT_URLCONF = 'feedback_monitor.urls'

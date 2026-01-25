@@ -282,3 +282,104 @@ def attachment_download(request, pk):
     """Download an attachment"""
     attachment = get_object_or_404(FeedbackDocAttach, pk=pk)
     return FileResponse(attachment.doc_attach.open(), as_attachment=True, filename=attachment.filename())
+
+
+# ===== Device/Session Management Views =====
+
+def device_list(request):
+    """List all active sessions/devices for the current user"""
+    from user_sessions.models import Session
+    from django.utils import timezone
+    
+    # Get all sessions for the current user
+    sessions = Session.objects.filter(user=request.user).order_by('-last_activity')
+    
+    # Get current session key
+    current_session_key = request.session.session_key
+    
+    # Parse session data for display
+    devices = []
+    for session in sessions:
+        is_current = session.session_key == current_session_key
+        devices.append({
+            'session_key': session.session_key,
+            'ip': session.ip,
+            'user_agent': session.user_agent,
+            'last_activity': session.last_activity,
+            'is_current': is_current,
+            'device_type': get_device_type(session.user_agent),
+            'browser': get_browser_info(session.user_agent),
+        })
+    
+    return render(request, 'feedback/device_list.html', {
+        'devices': devices,
+        'device_count': len(devices),
+    })
+
+
+def get_device_type(user_agent):
+    """Determine device type from user agent"""
+    if not user_agent:
+        return 'desktop'
+    user_agent = user_agent.lower()
+    if 'mobile' in user_agent or 'android' in user_agent or 'iphone' in user_agent:
+        return 'mobile'
+    elif 'tablet' in user_agent or 'ipad' in user_agent:
+        return 'tablet'
+    else:
+        return 'desktop'
+
+
+def get_browser_info(user_agent):
+    """Extract browser name from user agent"""
+    if not user_agent:
+        return 'Unknown'
+    user_agent = user_agent.lower()
+    if 'chrome' in user_agent and 'edg' not in user_agent:
+        return 'Chrome'
+    elif 'firefox' in user_agent:
+        return 'Firefox'
+    elif 'safari' in user_agent and 'chrome' not in user_agent:
+        return 'Safari'
+    elif 'edg' in user_agent:
+        return 'Edge'
+    elif 'opera' in user_agent or 'opr' in user_agent:
+        return 'Opera'
+    else:
+        return 'Unknown Browser'
+
+
+@require_POST
+def device_logout(request, session_key):
+    """Logout from a specific device/session"""
+    from user_sessions.models import Session
+    
+    # Ensure user can only delete their own sessions
+    session = get_object_or_404(Session, session_key=session_key, user=request.user)
+    
+    # Don't allow logging out of current session via this view
+    if session.session_key == request.session.session_key:
+        messages.error(request, 'មិនអាចចាកចេញពីឧបករណ៍បច្ចុប្បន្ន។ សូមប្រើប៊ូតុងចាកចេញធម្មតា។')
+        return redirect('device_list')
+    
+    session.delete()
+    messages.success(request, 'បានចាកចេញពីឧបករណ៍ដោយជោគជ័យ!')
+    return redirect('device_list')
+
+
+@require_POST
+def device_logout_all(request):
+    """Logout from all devices except current one"""
+    from user_sessions.models import Session
+    
+    current_session_key = request.session.session_key
+    
+    # Delete all sessions except current
+    deleted_count = Session.objects.filter(user=request.user).exclude(session_key=current_session_key).delete()[0]
+    
+    if deleted_count > 0:
+        messages.success(request, f'បានចាកចេញពី {deleted_count} ឧបករណ៍ផ្សេងទៀតដោយជោគជ័យ!')
+    else:
+        messages.info(request, 'គ្មានឧបករណ៍ផ្សេងទៀតដែលត្រូវចាកចេញទេ។')
+    
+    return redirect('device_list')

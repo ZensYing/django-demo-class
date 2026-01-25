@@ -1,0 +1,168 @@
+{% extends 'feedback/base.html' %}
+{% load static %}
+
+{% block title %}រៀបចំ 2FA - Gov KH{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-900 to-blue-800 rounded-2xl p-8 mb-8 shadow-xl">
+        <div class="flex items-center gap-6">
+            <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z">
+                    </path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-white mb-1">រៀបចំការផ្ទៀងផ្ទាត់ពីរជំហាន</h1>
+                <p class="text-blue-200">បន្ថែមការការពារបន្ថែមទៀតទៅគណនីរបស់អ្នក</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Setup Steps -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+        <form method="post">
+            {% csrf_token %}
+            {{ wizard.management_form }}
+
+            {% if wizard.form.errors %}
+            <div class="p-4 bg-red-50 border-b border-red-200">
+                <div class="flex items-center gap-2 text-red-700">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                    <span class="font-medium">កំហុស៖</span>
+                    {% for error in wizard.form.non_field_errors %}{{ error }}{% endfor %}
+                    {% for field in wizard.form %}{% for error in field.errors %}{{ error }}{% endfor %}{% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="p-6">
+                {% if wizard.steps.current == 'generator' %}
+                <!-- Step 1: Choose Method -->
+                <div class="text-center mb-6">
+                    <div
+                        class="inline-flex items-center justify-center w-12 h-12 bg-blue-100 text-blue-600 rounded-full mb-4 font-bold text-xl">
+                        1</div>
+                    <h2 class="text-xl font-bold text-gray-800 mb-2">ជ្រើសរើសវិធីសាស្ត្រផ្ទៀងផ្ទាត់</h2>
+                    <p class="text-gray-500">ជ្រើសរើសរបៀបដែលអ្នកចង់ទទួលលេខកូដផ្ទៀងផ្ទាត់</p>
+                </div>
+
+                <div class="space-y-4">
+                    {% for field in wizard.form %}
+                    <label
+                        class="block p-4 border-2 rounded-xl cursor-pointer hover:border-blue-500 transition-colors {{ field.value|yesno:'border-blue-500 bg-blue-50,border-gray-200' }}">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <div class="flex-1">
+                                <span class="font-semibold text-gray-800">{{ field.label }}</span>
+                                <p class="text-sm text-gray-500">ប្រើកម្មវិធី Authenticator ដូចជា Google Authenticator ឬ
+                                    Authy</p>
+                            </div>
+                            {{ field }}
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                {% elif wizard.steps.current == 'setup' %}
+                <!-- Step 2: Scan QR Code -->
+                <div class="text-center mb-6">
+                    <div
+                        class="inline-flex items-center justify-center w-12 h-12 bg-blue-100 text-blue-600 rounded-full mb-4 font-bold text-xl">
+                        2</div>
+                    <h2 class="text-xl font-bold text-gray-800 mb-2">ស្កេន QR Code</h2>
+                    <p class="text-gray-500">ប្រើកម្មវិធី Authenticator របស់អ្នកដើម្បីស្កេន QR Code ខាងក្រោម</p>
+                </div>
+
+                <!-- QR Code Display -->
+                <div class="flex justify-center mb-6">
+                    <div class="bg-white p-4 rounded-2xl shadow-lg border-4 border-blue-100">
+                        <img src="{% url 'two_factor:qr' %}" alt="QR Code" class="w-48 h-48">
+                    </div>
+                </div>
+
+                <!-- Manual Entry Option -->
+                <div class="bg-gray-50 rounded-xl p-4 mb-6">
+                    <p class="text-sm text-gray-600 text-center mb-2">ប្រសិនបើមិនអាចស្កេន QR Code បាន សូមបញ្ចូល Secret
+                        Key ខាងក្រោម៖</p>
+                    <div
+                        class="bg-white rounded-lg p-3 text-center font-mono text-lg font-bold text-blue-600 tracking-wider break-all">
+                        {{ wizard.form.generator.secret }}
+                    </div>
+                </div>
+
+                <!-- Token Verification -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">បញ្ចូលលេខកូដពី Authenticator</label>
+                    {% for field in wizard.form %}
+                    {% if field.name == 'token' %}
+                    <input type="text" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+                        class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all text-center text-2xl tracking-widest font-mono"
+                        placeholder="000000" inputmode="numeric" maxlength="6" autofocus>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+
+                {% elif wizard.steps.current == 'validation' %}
+                <!-- Step 3: Validate -->
+                <div class="text-center mb-6">
+                    <div
+                        class="inline-flex items-center justify-center w-12 h-12 bg-blue-100 text-blue-600 rounded-full mb-4 font-bold text-xl">
+                        3</div>
+                    <h2 class="text-xl font-bold text-gray-800 mb-2">ផ្ទៀងផ្ទាត់លេខកូដ</h2>
+                    <p class="text-gray-500">បញ្ចូលលេខកូដពី Authenticator ដើម្បីបញ្ជាក់ការរៀបចំ</p>
+                </div>
+
+                <div class="mb-4">
+                    {% for field in wizard.form %}
+                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ field.label }}</label>
+                    <input type="text" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+                        class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all text-center text-2xl tracking-widest font-mono"
+                        placeholder="000000" inputmode="numeric" autofocus>
+                    {% endfor %}
+                </div>
+
+                {% else %}
+                {{ wizard.form }}
+                {% endif %}
+            </div>
+
+            <!-- Actions -->
+            <div class="p-6 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row gap-3">
+                <button type="submit"
+                    class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-semibold">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                    </svg>
+                    បន្ត
+                </button>
+                {% if wizard.steps.prev %}
+                <button name="wizard_goto_step" type="submit" value="{{ wizard.steps.prev }}" formnovalidate
+                    class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-colors font-semibold">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M11 17l-5-5m0 0l5-5m-5 5h12"></path>
+                    </svg>
+                    ត្រឡប់ក្រោយ
+                </button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

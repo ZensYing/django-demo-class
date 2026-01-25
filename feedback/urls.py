@@ -22,4 +22,9 @@ urlpatterns = [
     path('feedbacks/<int:feedback_pk>/attachments/add/', views.attachment_add, name='attachment_add'),
     path('attachments/<int:pk>/delete/', views.attachment_delete, name='attachment_delete'),
     path('attachments/<int:pk>/download/', views.attachment_download, name='attachment_download'),
+    
+    # Device/Session Management
+    path('devices/', views.device_list, name='device_list'),
+    path('devices/<str:session_key>/logout/', views.device_logout, name='device_logout'),
+    path('devices/logout-all/', views.device_logout_all, name='device_logout_all'),
 ]
