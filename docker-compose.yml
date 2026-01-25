@@ -12,4 +12,10 @@ services:
     environment:
       - DEBUG=False
       - ALLOWED_HOSTS=*
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=citizen_monitor_db
+      - DB_USER=postgres
+      - DB_PASSWORD=SorathaDev2k25woeheheh
+      - DB_HOST=46.250.235.137
+      - DB_PORT=5432
       # Add other env vars here
