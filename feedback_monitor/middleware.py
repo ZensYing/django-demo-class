@@ -1,4 +1,4 @@
-from django.shortcuts import redirect
+from django.shortcuts import redirect, resolve_url
 from django.conf import settings
 from django.urls import reverse
 
@@ -12,29 +12,22 @@ class LoginRequiredMiddleware:
 
     def __call__(self, request):
         if not request.user.is_authenticated:
-            # Exempt paths
+            # Resolve the actual login URL (handles both paths and view names)
+            login_path = resolve_url(settings.LOGIN_URL)
             path = request.path_info
-            
-            # Paths that don't satisfy authentication
-            login_url = settings.LOGIN_URL
-            if not login_url.startswith('/'):
-                login_url = '/' + login_url
-                
+
             # Allow login page
-            if path.startswith(login_url):
+            if path.startswith(login_path):
                 return self.get_response(request)
             
             # Allow static and media
             if path.startswith(settings.STATIC_URL) or path.startswith(settings.MEDIA_URL):
                 return self.get_response(request)
             
-            # Allow admin login if needed (optional, but good practice)
+            # Allow admin
             if path.startswith('/admin/'):
-                # Admin has its own login, let it handle it or redirect?
-                # Usually standard login redirects to settings.LOGIN_URL
-                # Let's just let the middleware catch it and redirect request to our LOGIN_URL
-                pass 
+                 return self.get_response(request)
 
-            return redirect(f"{settings.LOGIN_URL}?next={request.path}")
+            return redirect(f"{login_path}?next={request.path}")
 
         return self.get_response(request)

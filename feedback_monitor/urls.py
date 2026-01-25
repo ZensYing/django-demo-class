@@ -21,9 +21,11 @@ from django.views.static import serve
 from django.conf import settings
 from django.conf.urls.static import static
 
+from two_factor.urls import urlpatterns as tf_urls
+
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('accounts/login/', auth_views.LoginView.as_view(), name='login'),
+    path('', include(tf_urls)),
     path('accounts/', include('django.contrib.auth.urls')),
     path('', include('feedback.urls')),
     path('citizen/', include('citizen.urls')),
