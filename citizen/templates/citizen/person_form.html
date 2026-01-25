@@ -19,110 +19,253 @@
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
 
+        <!-- General Info -->
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">ព័ត៌មានទូទៅ</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Person Type -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.person_type.label }}</label>
-                {{ form.person_type }}
-                {% if form.person_type.errors %}
-                <p class="text-red-500 text-sm mt-1">{{ form.person_type.errors.0 }}</p>
-                {% endif %}
+                <div class="flex gap-2">
+                    <div class="flex-grow">{{ form.person_type }}</div>
+                    <button type="button" onclick="quickAdd('person-type')"
+                        class="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 shadow-sm"
+                        title="បន្ថែមថ្មី">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                    </button>
+                </div>
+                {{ form.person_type.errors }}
             </div>
-
-            <!-- Nationality -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.nationality.label }}</label>
-                {{ form.nationality }}
-                {% if form.nationality.errors %}
-                <p class="text-red-500 text-sm mt-1">{{ form.nationality.errors.0 }}</p>
-                {% endif %}
+                <div class="flex gap-2">
+                    <div class="flex-grow">{{ form.nationality }}</div>
+                    <button type="button" onclick="quickAdd('nationality')"
+                        class="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 shadow-sm"
+                        title="បន្ថែមថ្មី">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                    </button>
+                </div>
+                {{ form.nationality.errors }}
             </div>
-
-            <!-- Name Khmer -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.name_kh.label }} <span
                         class="text-red-500">*</span></label>
                 {{ form.name_kh }}
-                {% if form.name_kh.errors %}
-                <p class="text-red-500 text-sm mt-1">{{ form.name_kh.errors.0 }}</p>
-                {% endif %}
+                {{ form.name_kh.errors }}
             </div>
-
-            <!-- Name English -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.name_en.label }}</label>
                 {{ form.name_en }}
-                {% if form.name_en.errors %}
-                <p class="text-red-500 text-sm mt-1">{{ form.name_en.errors.0 }}</p>
-                {% endif %}
+                {{ form.name_en.errors }}
             </div>
-
-            <!-- Sex -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.sex.label }} <span
                         class="text-red-500">*</span></label>
                 {{ form.sex }}
-                {% if form.sex.errors %}
-                <p class="text-red-500 text-sm mt-1">{{ form.sex.errors.0 }}</p>
-                {% endif %}
+                {{ form.sex.errors }}
             </div>
-
-            <!-- Date of Birth -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.dob.label }} <span
                         class="text-red-500">*</span></label>
                 {{ form.dob }}
-                {% if form.dob.errors %}
-                <p class="text-red-500 text-sm mt-1">{{ form.dob.errors.0 }}</p>
-                {% endif %}
+                {{ form.dob.errors }}
             </div>
-
-            <!-- Phone 1 -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.phone1.label }}</label>
                 {{ form.phone1 }}
-                {% if form.phone1.errors %}
-                <p class="text-red-500 text-sm mt-1">{{ form.phone1.errors.0 }}</p>
-                {% endif %}
+                {{ form.phone1.errors }}
             </div>
-
-            <!-- Phone 2 -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.phone2.label }}</label>
                 {{ form.phone2 }}
-                {% if form.phone2.errors %}
-                <p class="text-red-500 text-sm mt-1">{{ form.phone2.errors.0 }}</p>
-                {% endif %}
+                {{ form.phone2.errors }}
             </div>
-
-            <!-- ID Card -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.id_card_kh.label }}</label>
                 {{ form.id_card_kh }}
-                {% if form.id_card_kh.errors %}
-                <p class="text-red-500 text-sm mt-1">{{ form.id_card_kh.errors.0 }}</p>
-                {% endif %}
+                {{ form.id_card_kh.errors }}
             </div>
-
-            <!-- Passport -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.passport.label }}</label>
                 {{ form.passport }}
-                {% if form.passport.errors %}
-                <p class="text-red-500 text-sm mt-1">{{ form.passport.errors.0 }}</p>
-                {% endif %}
+                {{ form.passport.errors }}
+            </div>
+            <div class="md:col-span-2 bg-gray-50 p-4 rounded-lg border border-gray-100">
+                <label class="block text-sm font-medium text-gray-700 mb-3">ទីកន្លែងកំណើត</label>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">{{ form.pob_province.label }}</label>
+                        {{ form.pob_province }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">{{ form.pob_district.label }}</label>
+                        {{ form.pob_district }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">{{ form.pob_commune.label }}</label>
+                        {{ form.pob_commune }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">{{ form.pob_village.label }}</label>
+                        {{ form.pob_village }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demographics -->
+        <h3 class="text-lg font-semibold text-gray-800 mt-8 mb-4 border-b pb-2">ព័ត៌មានប្រជាសាស្ត្រ</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.marital_status.label }}</label>
+                {{ form.marital_status }}
+                {{ form.marital_status.errors }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.ethnicity.label }}</label>
+                {{ form.ethnicity }}
+                {{ form.ethnicity.errors }}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.occupation.label }}</label>
+                {{ form.occupation }}
+                {{ form.occupation.errors }}
+            </div>
+        </div>
+
+        <!-- Residence & Social -->
+        <h3 class="text-lg font-semibold text-gray-800 mt-8 mb-4 border-b pb-2">ស្ថានភាពស្នាក់នៅ & សង្គម</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Residence -->
+            <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+                <h4 class="font-medium text-indigo-800 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                        </path>
+                    </svg>
+                    សៀវភៅស្នាក់នៅ/គ្រួសារ
+                </h4>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.residence_status.label }}</label>
+                    {{ form.residence_status }}
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.family_book_number.label }}</label>
+                    {{ form.family_book_number }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.relationship_to_head.label }}</label>
+                    {{ form.relationship_to_head }}
+                </div>
             </div>
 
-            <!-- Map Location -->
+            <!-- Social Welfare -->
+            <div class="bg-purple-50 p-4 rounded-xl border border-purple-100">
+                <h4 class="font-medium text-purple-800 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                        </path>
+                    </svg>
+                    សង្គមកិច្ច & ផ្សេងៗ
+                </h4>
+
+                <!-- ID Poor -->
+                <div class="mb-4 pb-4 border-b border-purple-200">
+                    <div class="flex items-center gap-2 mb-2">
+                        {{ form.is_id_poor }}
+                        <label class="text-sm font-medium text-gray-700">{{ form.is_id_poor.label }}</label>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        {{ form.id_poor_level }}
+                        {{ form.id_poor_code }}
+                    </div>
+                </div>
+
+                <!-- Disability -->
+                <div class="mb-4 pb-4 border-b border-purple-200">
+                    <div class="flex items-center gap-2 mb-2">
+                        {{ form.has_disability }}
+                        <label class="text-sm font-medium text-gray-700">{{ form.has_disability.label }}</label>
+                    </div>
+                    {{ form.disability_desc }}
+                </div>
+
+                <!-- Migration -->
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        {{ form.is_migrant }}
+                        <label class="text-sm font-medium text-gray-700">{{ form.is_migrant.label }}</label>
+                    </div>
+                    {{ form.migration_details }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Voting & Legal -->
+        <h3 class="text-lg font-semibold text-gray-800 mt-8 mb-4 border-b pb-2">ព័ត៌មានបោះឆ្នោត & ផ្លូវច្បាប់</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Voting -->
+            <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                <h4 class="font-medium text-blue-800 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    ការបោះឆ្នោត
+                </h4>
+                <div class="flex items-center gap-3 mb-4">
+                    {{ form.is_registered_voter }}
+                    <label class="text-sm font-medium text-gray-700">{{ form.is_registered_voter.label }}</label>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.voting_office.label }}</label>
+                    {{ form.voting_office }}
+                    {{ form.voting_office.errors }}
+                </div>
+            </div>
+
+            <!-- Criminal Record -->
+            <div class="bg-red-50 p-4 rounded-xl border border-red-100">
+                <h4 class="font-medium text-red-800 mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                        </path>
+                    </svg>
+                    ប្រវត្តិផ្លូវច្បាប់
+                </h4>
+                <div class="flex items-center gap-3 mb-4">
+                    {{ form.has_criminal_record }}
+                    <label class="text-sm font-medium text-gray-700">{{ form.has_criminal_record.label }}</label>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.criminal_record_count.label }}</label>
+                    {{ form.criminal_record_count }}
+                    {{ form.criminal_record_count.errors }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.criminal_record_detail.label }}</label>
+                    {{ form.criminal_record_detail }}
+                    {{ form.criminal_record_detail.errors }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Address & Photo -->
+        <h3 class="text-lg font-semibold text-gray-800 mt-8 mb-4 border-b pb-2">អាសយដ្ឋាន & រូបថត</h3>
+        <div class="grid grid-cols-1 gap-6">
             <div class="md:col-span-2">
                 <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.map_location.label }}</label>
                 {{ form.map_location }}
-                {% if form.map_location.errors %}
-                <p class="text-red-500 text-sm mt-1">{{ form.map_location.errors.0 }}</p>
-                {% endif %}
+                {{ form.map_location.errors }}
             </div>
-
-            <!-- Photo -->
             <div class="md:col-span-2">
                 <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.photo.label }}</label>
                 {% if person and person.photo %}
@@ -132,9 +275,7 @@
                 </div>
                 {% endif %}
                 {{ form.photo }}
-                {% if form.photo.errors %}
-                <p class="text-red-500 text-sm mt-1">{{ form.photo.errors.0 }}</p>
-                {% endif %}
+                {{ form.photo.errors }}
             </div>
         </div>
 
@@ -146,4 +287,199 @@
         </div>
     </form>
 </div>
+
+<!-- Quick Add Modal -->
+<div id="quickAddModal"
+    class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 backdrop-blur-sm transition-opacity duration-300">
+    <div
+        class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md transform scale-100 transition-transform duration-300">
+        <h3 id="quickAddTitle" class="text-xl font-bold text-gray-800 mb-4">បន្ថែមថ្មី</h3>
+        <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-2">ឈ្មោះ</label>
+            <input type="text" id="quickAddInput"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
+                placeholder="សូមបញ្ចូលឈ្មោះ..." onkeyup="if(event.key === 'Enter') saveQuickAdd()">
+        </div>
+        <div class="flex justify-end gap-3">
+            <button type="button" onclick="closeQuickAdd()"
+                class="px-5 py-2.5 text-gray-600 hover:bg-gray-100 rounded-lg font-medium transition-colors">
+                បោះបង់
+            </button>
+            <button type="button" onclick="saveQuickAdd()"
+                class="px-5 py-2.5 bg-blue-600 text-white hover:bg-blue-700 rounded-lg font-medium shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5">
+                រក្សាទុក
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentQuickAddType = '';
+
+    function quickAdd(type) {
+        currentQuickAddType = type;
+        const modal = document.getElementById('quickAddModal');
+        const title = document.getElementById('quickAddTitle');
+        const input = document.getElementById('quickAddInput');
+
+        if (type === 'person-type') {
+            title.textContent = 'បន្ថែមប្រភេទប្រជាពលរដ្ឋថ្មី';
+        } else if (type === 'nationality') {
+            title.textContent = 'បន្ថែមសញ្ជាតិថ្មី';
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        // Animation
+        setTimeout(() => {
+            modal.querySelector('div').classList.remove('scale-95', 'opacity-0');
+            modal.querySelector('div').classList.add('scale-100', 'opacity-100');
+        }, 10);
+
+        input.value = '';
+        setTimeout(() => input.focus(), 100);
+    }
+
+    function closeQuickAdd() {
+        const modal = document.getElementById('quickAddModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    // Close on click outside
+    document.getElementById('quickAddModal').addEventListener('click', function (e) {
+        if (e.target === this) {
+            closeQuickAdd();
+        }
+    });
+
+    function saveQuickAdd() {
+        const input = document.getElementById('quickAddInput');
+        const name = input.value.trim();
+
+        if (!name) {
+            input.classList.add('border-red-500');
+            input.focus();
+            return;
+        }
+        input.classList.remove('border-red-500');
+
+        let url = '';
+        let selectId = '';
+
+        if (currentQuickAddType === 'person-type') {
+            url = '/citizen/api/quick-add/person-type/';
+            selectId = 'id_person_type';
+        } else if (currentQuickAddType === 'nationality') {
+            url = '/citizen/api/quick-add/nationality/';
+            selectId = 'id_nationality';
+        }
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({ name: name })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const select = document.getElementById(selectId);
+                    const option = new Option(data.name, data.id);
+                    select.add(option, undefined);
+                    select.value = data.id;
+                    closeQuickAdd();
+
+                    // Success feedback
+                    const btn = document.querySelector(`button[onclick="quickAdd('${currentQuickAddType}')"]`);
+                    const originalContent = btn.innerHTML;
+                    btn.innerHTML = '<svg class="w-5 h-5 text-green-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>';
+                    setTimeout(() => btn.innerHTML = originalContent, 1000);
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('មានបញ្ហាក្នុងការភ្ជាប់ទៅកាន់ប្រព័ន្ធ');
+            });
+    }
+
+    // POB Cascading Logic
+    document.addEventListener('DOMContentLoaded', function () {
+        const provinceSelect = document.getElementById('id_pob_province');
+        const districtSelect = document.getElementById('id_pob_district');
+        const communeSelect = document.getElementById('id_pob_commune');
+        const villageSelect = document.getElementById('id_pob_village');
+
+        if (provinceSelect) {
+            provinceSelect.addEventListener('change', function () {
+                const url = "{% url 'citizen:ajax_load_districts' %}";
+                const provinceId = this.value;
+
+                districtSelect.innerHTML = '<option value="">---------</option>';
+                communeSelect.innerHTML = '<option value="">---------</option>';
+                villageSelect.innerHTML = '<option value="">---------</option>';
+
+                if (provinceId) {
+                    fetch(`${url}?province=${provinceId}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            data.forEach(item => {
+                                districtSelect.innerHTML += `<option value="${item.district_id}">${item.district_name}</option>`;
+                            });
+                        });
+                }
+            });
+        }
+
+        if (districtSelect) {
+            districtSelect.addEventListener('change', function () {
+                const url = "{% url 'citizen:ajax_load_communes' %}"; // Need to check if this URL exists or create it
+                // Actually I need load_communes and load_villages
+                // I have load_communes in views.py (Step 1271)
+                const districtId = this.value;
+
+                communeSelect.innerHTML = '<option value="">---------</option>';
+                villageSelect.innerHTML = '<option value="">---------</option>';
+
+                if (districtId) {
+                    fetch(`${url}?district=${districtId}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            data.forEach(item => {
+                                communeSelect.innerHTML += `<option value="${item.commune_id}">${item.commune_name}</option>`;
+                            });
+                        });
+                }
+            });
+        }
+
+        // I need load_villages API.
+        // I'll create it if not exists.
+        // Assuming I'll add load_villages view and URL.
+
+        if (communeSelect) {
+            communeSelect.addEventListener('change', function () {
+                const url = "{% url 'citizen:ajax_load_villages' %}";
+                const communeId = this.value;
+
+                villageSelect.innerHTML = '<option value="">---------</option>';
+
+                if (communeId) {
+                    fetch(`${url}?commune=${communeId}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            data.forEach(item => {
+                                villageSelect.innerHTML += `<option value="${item.village_id}">${item.village_name}</option>`;
+                            });
+                        });
+                }
+            });
+        }
+    });
+</script>
 {% endblock %}

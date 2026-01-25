@@ -23,7 +23,11 @@
             class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
             <option value="">ខេត្តទាំងអស់</option>
             {% for province in provinces %}
-            <option value="{{ province.province_id }}" {% if selected_province == province.province_id|stringformat:"s" %}selected{% endif %}>{{ province.province_name }}</option>
+            {% if selected_province == province.province_id|stringformat:"s" %}
+            <option value="{{ province.province_id }}" selected>{{ province.province_name }}</option>
+            {% else %}
+            <option value="{{ province.province_id }}">{{ province.province_name }}</option>
+            {% endif %}
             {% endfor %}
         </select>
         <button type="submit"
@@ -76,6 +80,21 @@
             {% endfor %}
         </tbody>
     </table>
+    {% if districts.has_other_pages %}
+    <div class="px-6 py-4 border-t flex justify-between items-center">
+        <p class="text-sm text-gray-600">បង្ហាញ {{ districts.start_index }}-{{ districts.end_index }} នៃ {{ total_count
+            }}</p>
+        <div class="flex gap-2">
+            {% if districts.has_previous %}<a
+                href="?page={{ districts.previous_page_number }}&search={{ search }}&province={{ selected_province }}"
+                class="px-3 py-1 border rounded-lg">មុន</a>{% endif %}
+            <span class="px-3 py-1 bg-blue-600 text-white rounded-lg">{{ districts.number }}</span>
+            {% if districts.has_next %}<a
+                href="?page={{ districts.next_page_number }}&search={{ search }}&province={{ selected_province }}"
+                class="px-3 py-1 border rounded-lg">បន្ទាប់</a>{% endif %}
+        </div>
+    </div>
+    {% endif %}
     {% else %}
     <div class="text-center py-12">
         <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

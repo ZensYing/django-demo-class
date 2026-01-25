@@ -377,11 +377,16 @@ def district_list(request):
     if province_id:
         queryset = queryset.filter(province_id=province_id)
     
+    paginator = Paginator(queryset, 20)
+    page = request.GET.get('page', 1)
+    districts = paginator.get_page(page)
+
     context = {
-        'districts': queryset,
+        'districts': districts,
         'search': search,
         'provinces': Province.objects.all(),
         'selected_province': province_id,
+        'total_count': paginator.count,
     }
     return render(request, 'citizen/district_list.html', context)
 
@@ -453,14 +458,29 @@ def commune_list(request):
         queryset = queryset.filter(commune_name__icontains=search)
     
     district_id = request.GET.get('district', '')
+    province_id = request.GET.get('province', '')
+    
     if district_id:
         queryset = queryset.filter(district_id=district_id)
+    if province_id:
+        queryset = queryset.filter(district__province_id=province_id)
     
+    paginator = Paginator(queryset, 20)
+    page = request.GET.get('page', 1)
+    communes = paginator.get_page(page)
+
+    districts_ctx = District.objects.none()
+    if province_id:
+        districts_ctx = District.objects.filter(province_id=province_id).order_by('district_name')
+
     context = {
-        'communes': queryset,
+        'communes': communes,
         'search': search,
-        'districts': District.objects.select_related('province').all(),
+        'districts': districts_ctx,
         'selected_district': district_id,
+        'selected_province': province_id,
+        'provinces': Province.objects.all(),
+        'total_count': paginator.count,
     }
     return render(request, 'citizen/commune_list.html', context)
 
@@ -532,18 +552,38 @@ def village_list(request):
         queryset = queryset.filter(village_name__icontains=search)
     
     commune_id = request.GET.get('commune', '')
+    district_id = request.GET.get('district', '')
+    province_id = request.GET.get('province', '')
+
     if commune_id:
         queryset = queryset.filter(commune_id=commune_id)
+    if district_id:
+        queryset = queryset.filter(commune__district_id=district_id)
+    if province_id:
+        queryset = queryset.filter(commune__district__province_id=province_id)
     
     paginator = Paginator(queryset, 20)
     page = request.GET.get('page', 1)
     villages = paginator.get_page(page)
     
+    districts_ctx = District.objects.none()
+    communes_ctx = Commune.objects.none()
+    
+    if province_id:
+        districts_ctx = District.objects.filter(province_id=province_id).order_by('district_name')
+    if district_id:
+        communes_ctx = Commune.objects.filter(district_id=district_id).order_by('commune_name')
+
     context = {
         'villages': villages,
         'search': search,
-        'communes': Commune.objects.select_related('district', 'district__province').all()[:100],
+        'communes': communes_ctx,
+        'districts': districts_ctx,
         'selected_commune': commune_id,
+        'selected_district': district_id,
+        'selected_province': province_id,
+        'provinces': Province.objects.all(),
+        'total_count': paginator.count,
     }
     return render(request, 'citizen/village_list.html', context)
 
@@ -1134,3 +1174,67 @@ def get_villages(request, commune_id):
     """Get villages for a commune (AJAX)"""
     villages = Village.objects.filter(commune_id=commune_id).values('village_id', 'village_name')
     return JsonResponse(list(villages), safe=False)
+
+# =====================================================
+# AJAX VIEWS (For Cascading Dropdowns)
+# =====================================================
+
+def load_districts(request):
+    """Return districts for a given province (JSON)"""
+    province_id = request.GET.get('province')
+    districts = District.objects.none()
+    if province_id:
+        districts = District.objects.filter(province_id=province_id).order_by('district_name')
+    return JsonResponse(list(districts.values('district_id', 'district_name')), safe=False)
+
+def load_communes(request):
+    """Return communes for a given district (JSON)"""
+    district_id = request.GET.get('district')
+    communes = Commune.objects.none()
+    if district_id:
+        communes = Commune.objects.filter(district_id=district_id).order_by('commune_name')
+    return JsonResponse(list(communes.values('commune_id', 'commune_name')), safe=False)
+
+def load_villages(request):
+    """Return villages for a given commune (JSON)"""
+    commune_id = request.GET.get('commune')
+    villages = Village.objects.none()
+    if commune_id:
+        villages = Village.objects.filter(commune_id=commune_id).order_by('village_name')
+    return JsonResponse(list(villages.values('village_id', 'village_name')), safe=False)
+
+
+
+# =====================================================
+# QUICK ADD API
+# =====================================================
+
+def quick_add_person_type(request):
+    """AJAX view to create a new Person Type on the fly"""
+    if request.method == 'POST':
+        import json
+        try:
+            data = json.loads(request.body)
+            name = data.get('name')
+            if name:
+                obj, created = PersonType.objects.get_or_create(person_type_name=name)
+                return JsonResponse({'status': 'success', 'id': obj.pk, 'name': obj.person_type_name})
+            return JsonResponse({'status': 'error', 'message': 'Name is required'})
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)})
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed'}, status=405)
+
+def quick_add_nationality(request):
+    """AJAX view to create a new Nationality on the fly"""
+    if request.method == 'POST':
+        import json
+        try:
+            data = json.loads(request.body)
+            name = data.get('name')
+            if name:
+                obj, created = Nationality.objects.get_or_create(nationality_name=name)
+                return JsonResponse({'status': 'success', 'id': obj.pk, 'name': obj.nationality_name})
+            return JsonResponse({'status': 'error', 'message': 'Name is required'})
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)})
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed'}, status=405)

@@ -122,6 +122,18 @@ class Person(models.Model):
         ('F', 'ស្រី'),
     ]
     
+    MARITAL_STATUS_CHOICES = [
+        ('single', 'នៅលីវ'),
+        ('married', 'មានគ្រួសារ'),
+        ('divorced', 'លែងលះ'),
+        ('widowed', 'មេម៉ាយ/ពោះម៉ាយ'),
+    ]
+
+    RESIDENCE_STATUS_CHOICES = [
+        ('permanent', 'ស្នាក់នៅអចិន្ត្រៃយ៍ (K4/សៀវភៅគ្រួសារ)'),
+        ('temporary', 'ស្នាក់នៅបណ្តោះអាសន្ន (K2/សៀវភៅស្នាក់នៅ)'),
+    ]
+    
     person_id = models.AutoField(primary_key=True)
     person_type = models.ForeignKey(PersonType, on_delete=models.SET_NULL, null=True, related_name='persons')
     name_kh = models.CharField(max_length=200, verbose_name='ឈ្មោះខ្មែរ')
@@ -135,6 +147,44 @@ class Person(models.Model):
     passport = models.CharField(max_length=50, blank=True, verbose_name='លិខិតឆ្លងដែន')
     map_location = models.TextField(blank=True, verbose_name='ទីតាំងផែនទី')
     photo = models.ImageField(upload_to='persons/photos/', blank=True, null=True, verbose_name='រូបថត')
+    
+    # Demographic Info
+    marital_status = models.CharField(max_length=20, choices=MARITAL_STATUS_CHOICES, default='single', verbose_name='ស្ថានភាពគ្រួសារ')
+
+    ethnicity = models.CharField(max_length=50, blank=True, verbose_name='ជនជាតិ')
+    occupation = models.CharField(max_length=200, blank=True, verbose_name='មុខរបរ')
+    
+    # Place of Birth (Structured)
+    pob_province = models.ForeignKey('Province', on_delete=models.SET_NULL, null=True, blank=True, related_name='persons_pob', verbose_name='ខេត្តកំណើត')
+    pob_district = models.ForeignKey('District', on_delete=models.SET_NULL, null=True, blank=True, related_name='persons_pob', verbose_name='ស្រុកកំណើត')
+    pob_commune = models.ForeignKey('Commune', on_delete=models.SET_NULL, null=True, blank=True, related_name='persons_pob', verbose_name='ឃុំកំណើត')
+    pob_village = models.ForeignKey('Village', on_delete=models.SET_NULL, null=True, blank=True, related_name='persons_pob', verbose_name='ភូមិកំណើត')
+
+    is_registered_voter = models.BooleanField(default=False, verbose_name='បានចុះឈ្មោះបោះឆ្នោត')
+    voting_office = models.CharField(max_length=200, blank=True, verbose_name='ការិយាល័យបោះឆ្នោត')
+    
+    # Criminal Record
+    has_criminal_record = models.BooleanField(default=False, verbose_name='ធ្លាប់មានទោស')
+    criminal_record_count = models.IntegerField(default=0, verbose_name='ចំនួនដងជាប់ទោស')
+    criminal_record_detail = models.TextField(blank=True, verbose_name='បរិយាយអំពីទោស')
+
+    # Residence Info (Added)
+    residence_status = models.CharField(max_length=20, choices=RESIDENCE_STATUS_CHOICES, default='permanent', verbose_name='ស្ថានភាពស្នាក់នៅ')
+    family_book_number = models.CharField(max_length=50, blank=True, verbose_name='លេខសៀវភៅគ្រួសារ/ស្នាក់នៅ')
+    relationship_to_head = models.CharField(max_length=100, blank=True, verbose_name='ទំនាក់ទំនងជាមួយមេគ្រួសារ')
+
+    # Social Welfare (ID Poor)
+    is_id_poor = models.BooleanField(default=False, verbose_name='មានប័ណ្ណក្រីក្រ')
+    id_poor_level = models.CharField(max_length=20, blank=True, verbose_name='កម្រិតក្រីក្រ (១/២)')
+    id_poor_code = models.CharField(max_length=50, blank=True, verbose_name='លេខប័ណ្ណក្រីក្រ')
+    
+    # Disability
+    has_disability = models.BooleanField(default=False, verbose_name='មានពិការភាព')
+    disability_desc = models.CharField(max_length=200, blank=True, verbose_name='បរិយាយពិការភាព')
+    
+    # Migration
+    is_migrant = models.BooleanField(default=False, verbose_name='ចំណាកស្រុក')
+    migration_details = models.TextField(blank=True, verbose_name='ព័ត៌មានចំណាកស្រុក')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -361,9 +411,10 @@ class WorkHistory(models.Model):
         return f"{self.person.name_kh} - {self.unit_name}"
 
 
-# =====================================================
-# EQUIPMENT
-# =====================================================
+
+
+
+
 
 class EquipmentType(models.Model):
     """ប្រភេទសម្ភារ"""

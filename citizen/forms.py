@@ -215,11 +215,55 @@ class PropertyTypeForm(forms.ModelForm):
 
 
 class PersonForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['pob_district'].queryset = District.objects.none()
+        self.fields['pob_commune'].queryset = Commune.objects.none()
+        self.fields['pob_village'].queryset = Village.objects.none()
+
+        if 'pob_province' in self.data:
+            try:
+                province_id = int(self.data.get('pob_province'))
+                self.fields['pob_district'].queryset = District.objects.filter(province_id=province_id).order_by('district_name')
+            except (ValueError, TypeError):
+                pass
+        elif self.instance.pk and self.instance.pob_province:
+            self.fields['pob_district'].queryset = self.instance.pob_province.districts.order_by('district_name')
+
+        if 'pob_district' in self.data:
+            try:
+                district_id = int(self.data.get('pob_district'))
+                self.fields['pob_commune'].queryset = Commune.objects.filter(district_id=district_id).order_by('commune_name')
+            except (ValueError, TypeError):
+                pass
+        elif self.instance.pk and self.instance.pob_district:
+            self.fields['pob_commune'].queryset = self.instance.pob_district.communes.order_by('commune_name')
+
+        if 'pob_commune' in self.data:
+            try:
+                commune_id = int(self.data.get('pob_commune'))
+                self.fields['pob_village'].queryset = Village.objects.filter(commune_id=commune_id).order_by('village_name')
+            except (ValueError, TypeError):
+                pass
+        elif self.instance.pk and self.instance.pob_commune:
+            self.fields['pob_village'].queryset = self.instance.pob_commune.villages.order_by('village_name')
+
     class Meta:
         model = Person
         fields = [
             'person_type', 'name_kh', 'name_en', 'sex', 'dob', 
-            'nationality', 'phone1', 'phone2', 'id_card_kh', 
+            'nationality', 'marital_status', 'ethnicity', 'occupation',
+            'pob_province', 'pob_district', 'pob_commune', 'pob_village',
+            
+            # Residence & Social
+            'residence_status', 'family_book_number', 'relationship_to_head',
+            'is_id_poor', 'id_poor_level', 'id_poor_code',
+            'has_disability', 'disability_desc',
+            'is_migrant', 'migration_details',
+
+            'phone1', 'phone2', 'id_card_kh', 
+            'is_registered_voter', 'voting_office',
+            'has_criminal_record', 'criminal_record_count', 'criminal_record_detail',
             'passport', 'map_location', 'photo'
         ]
         widgets = {
@@ -243,6 +287,99 @@ class PersonForm(forms.ModelForm):
             }),
             'nationality': forms.Select(attrs={
                 'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+            }),
+            'marital_status': forms.Select(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+            }),
+            'ethnicity': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'placeholder': 'ជនជាតិ'
+            }),
+            'occupation': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'placeholder': 'មុខរបរ'
+            }),
+            'pob_province': forms.Select(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'id': 'id_pob_province'
+            }),
+            'pob_district': forms.Select(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'id': 'id_pob_district'
+            }),
+            'pob_commune': forms.Select(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'id': 'id_pob_commune'
+            }),
+            'pob_village': forms.Select(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'id': 'id_pob_village'
+            }),
+
+            
+            # Residence
+            'residence_status': forms.Select(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+            }),
+            'family_book_number': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'placeholder': 'លេខសៀវភៅ K4/K2'
+            }),
+            'relationship_to_head': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'placeholder': 'ទំនាក់ទំនងជាមួយមេគ្រួសារ'
+            }),
+
+            # Social
+            'is_id_poor': forms.CheckboxInput(attrs={
+                'class': 'w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500',
+            }),
+            'id_poor_level': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'placeholder': 'កម្រិត (1 ឬ 2)'
+            }),
+            'id_poor_code': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'placeholder': 'លេខប័ណ្ណក្រីក្រ'
+            }),
+
+            # Disability
+            'has_disability': forms.CheckboxInput(attrs={
+                'class': 'w-4 h-4 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500',
+            }),
+            'disability_desc': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'placeholder': 'បរិយាយពិការភាព'
+            }),
+
+            # Migration
+            'is_migrant': forms.CheckboxInput(attrs={
+                'class': 'w-4 h-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500',
+            }),
+            'migration_details': forms.Textarea(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'rows': 2,
+                'placeholder': 'ព័ត៌មានចំណាកស្រុក (ទៅណា? ធ្វើអ្វី?)'
+            }),
+
+            'is_registered_voter': forms.CheckboxInput(attrs={
+                'class': 'w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500',
+            }),
+            'voting_office': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'placeholder': 'ឈ្មោះការិយាល័យបោះឆ្នោត'
+            }),
+            'has_criminal_record': forms.CheckboxInput(attrs={
+                'class': 'w-4 h-4 text-red-600 border-gray-300 rounded focus:ring-red-500',
+            }),
+            'criminal_record_count': forms.NumberInput(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'min': '0'
+            }),
+            'criminal_record_detail': forms.Textarea(attrs={
+                'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'rows': 3,
+                'placeholder': 'បរិយាយអំពីទោសទណ្ឌ (បើមាន)'
             }),
             'phone1': forms.TextInput(attrs={
                 'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
@@ -281,7 +418,34 @@ class PersonForm(forms.ModelForm):
             'id_card_kh': 'អត្តសញ្ញាណប័ណ្ណ',
             'passport': 'លិខិតឆ្លងដែន',
             'map_location': 'ទីតាំងផែនទី',
-            'photo': 'រូបថត',
+            'label': 'រូបថត',
+            'marital_status': 'ស្ថានភាពគ្រួសារ',
+            'ethnicity': 'ជនជាតិ',
+            'occupation': 'មុខរបរ',
+            'pob_province': 'ខេត្តកំណើត',
+            'pob_district': 'ស្រុកកំណើត',
+            'pob_commune': 'ឃុំកំណើត',
+            'pob_village': 'ភូមិកំណើត',
+            
+            'residence_status': 'ស្ថានភាពស្នាក់នៅ',
+            'family_book_number': 'លេខសៀវភៅ',
+            'relationship_to_head': 'ទំនាក់ទំនង',
+
+            'is_id_poor': 'មានប័ណ្ណក្រីក្រ',
+            'id_poor_level': 'កម្រិតភាពក្រីក្រ',
+            'id_poor_code': 'លេខកូដប័ណ្ណ',
+
+            'has_disability': 'មានពិការភាព',
+            'disability_desc': 'ពិការភាព',
+
+            'is_migrant': 'ចំណាកស្រុក',
+            'migration_details': 'ព័ត៌មានចំណាកស្រុក',
+
+            'is_registered_voter': 'បានចុះឈ្មោះបោះឆ្នោត',
+            'voting_office': 'ការិយាល័យបោះឆ្នោត',
+            'has_criminal_record': 'ធ្លាប់មានទោស',
+            'criminal_record_count': 'ចំនួនដងជាប់ទោស',
+            'criminal_record_detail': 'បរិយាយអំពីទោស',
         }
 
 

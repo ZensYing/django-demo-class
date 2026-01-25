@@ -159,6 +159,125 @@
                     </div>
                 </div>
                 {% endif %}
+
+                <!-- Demographic Extra -->
+                <div class="border-t border-gray-100 pt-4 mt-4">
+                    <h4 class="font-semibold text-gray-800 text-sm mb-3">ព័ត៌មានបន្ថែម</h4>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-500">ស្ថានភាពគ្រួសារ</span>
+                            <span class="text-gray-800 font-medium">{{ person.get_marital_status_display }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-500">ជនជាតិ</span>
+                            <span class="text-gray-800 font-medium">{{ person.ethnicity|default:"-" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-500">មុខរបរ</span>
+                            <span class="text-gray-800 font-medium">{{ person.occupation|default:"-" }}</span>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <span class="text-gray-500 text-xs">ទីកន្លែងកំណើត</span>
+                            <span class="text-gray-800">
+                                {% if person.pob_village %}{{ person.pob_village.village_name }}, {% endif %}
+                                {% if person.pob_commune %}{{ person.pob_commune.commune_name }}, {% endif %}
+                                {% if person.pob_district %}{{ person.pob_district.district_name }}, {% endif %}
+                                {% if person.pob_province %}{{ person.pob_province.province_name }}{% else %}-{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Voting & Legal -->
+                <div class="border-t border-gray-100 pt-4 mt-4">
+                    <h4 class="font-semibold text-gray-800 text-sm mb-3">បោះឆ្នោត & ផ្លូវច្បាប់</h4>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-500">បោះឆ្នោត</span>
+                            {% if person.is_registered_voter %}
+                            <span
+                                class="bg-green-100 text-green-700 px-2 py-0.5 rounded text-xs font-medium">បានចុះឈ្មោះ</span>
+                            {% else %}
+                            <span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-xs">មិនទាន់ចុះឈ្មោះ</span>
+                            {% endif %}
+                        </div>
+                        {% if person.is_registered_voter %}
+                        <div class="text-xs text-gray-600 pl-2 border-l-2 border-green-200">
+                            ការិយាល័យ: {{ person.voting_office|default:"-" }}
+                        </div>
+                        {% endif %}
+
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-gray-500">ប្រវត្តិផ្លូវច្បាប់</span>
+                            {% if person.has_criminal_record %}
+                            <span
+                                class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">ធ្លាប់មានទោស</span>
+                            {% else %}
+                            <span class="bg-green-100 text-green-700 px-2 py-0.5 rounded text-xs">ស្អាតស្អំ</span>
+                            {% endif %}
+                        </div>
+                        {% if person.has_criminal_record %}
+                        <div class="bg-red-50 p-3 rounded-lg border border-red-100 text-red-800 text-xs mt-1">
+                            <div class="font-medium mb-1">ចំនួន: {{ person.criminal_record_count }} ដង</div>
+                            <p>{{ person.criminal_record_detail|default:"-" }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Residence & Social -->
+                <div class="border-t border-gray-100 pt-4 mt-4">
+                    <h4 class="font-semibold text-gray-800 text-sm mb-3">ស្ថានភាពស្នាក់នៅ & សង្គម</h4>
+                    <div class="space-y-3 text-sm">
+                        <!-- Residence -->
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-500">ស្ថានភាពស្នាក់នៅ</span>
+                            <span class="text-gray-800 font-medium">{{ person.get_residence_status_display }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-500">លេខសៀវភៅ</span>
+                            <span class="text-gray-800 font-medium">{{ person.family_book_number|default:"-" }}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-50 pb-2">
+                            <span class="text-gray-500">ទំនាក់ទំនង</span>
+                            <span class="text-gray-800 font-medium">{{ person.relationship_to_head|default:"-" }}</span>
+                        </div>
+
+                        <!-- ID Poor -->
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-gray-500">ប័ណ្ណក្រីក្រ</span>
+                            {% if person.is_id_poor %}
+                            <span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-xs font-bold">មាន (Level
+                                {{ person.id_poor_level }})</span>
+                            {% else %}
+                            <span class="text-gray-400">គ្មាន</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Disability -->
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-gray-500">ពិការភាព</span>
+                            {% if person.has_disability %}
+                            <span class="bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded text-xs font-bold">មាន</span>
+                            {% else %}
+                            <span class="text-gray-400">គ្មាន</span>
+                            {% endif %}
+                        </div>
+                        {% if person.has_disability %}
+                        <p class="text-xs text-yellow-800 ml-2 italic">{{ person.disability_desc }}</p>
+                        {% endif %}
+
+                        <!-- Migration -->
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-gray-500">ចំណាកស្រុក</span>
+                            {% if person.is_migrant %}
+                            <span class="bg-orange-100 text-orange-800 px-2 py-0.5 rounded text-xs font-bold">មាន</span>
+                            {% else %}
+                            <span class="text-gray-400">គ្មាន</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

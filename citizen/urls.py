@@ -96,4 +96,13 @@ urlpatterns = [
     path('api/districts/<int:province_id>/', views.get_districts, name='get_districts'),
     path('api/communes/<int:district_id>/', views.get_communes, name='get_communes'),
     path('api/villages/<int:commune_id>/', views.get_villages, name='get_villages'),
+    
+    # AJAX for Cascade Dropdowns (Query Param based)
+    path('ajax/load-districts/', views.load_districts, name='ajax_load_districts'),
+    path('ajax/load-communes/', views.load_communes, name='ajax_load_communes'),
+    path('ajax/load-villages/', views.load_villages, name='ajax_load_villages'),
+
+    # Quick Add APIs
+    path('api/quick-add/person-type/', views.quick_add_person_type, name='quick_add_person_type'),
+    path('api/quick-add/nationality/', views.quick_add_nationality, name='quick_add_nationality'),
 ]

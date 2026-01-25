@@ -9,13 +9,54 @@
     <a href="{% url 'citizen:village_create' %}"
         class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">បន្ថែមភូមិថ្មី</a>
 </div>
+
 <div class="bg-white rounded-xl shadow-sm p-4 mb-6 border border-gray-100">
-    <form method="get" class="flex gap-4">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <!-- Search -->
         <input type="text" name="search" value="{{ search }}" placeholder="ស្វែងរក..."
-            class="flex-1 px-4 py-2 border border-gray-300 rounded-lg">
-        <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg">ស្វែងរក</button>
+            class="px-4 py-2 border border-gray-300 rounded-lg col-span-1 md:col-span-1">
+
+        <!-- Province -->
+        <select name="province" id="id_province" class="px-4 py-2 border border-gray-300 rounded-lg">
+            <option value="">ខេត្តទាំងអស់</option>
+            {% for province in provinces %}
+            {% if selected_province == province.province_id|stringformat:"s" %}
+            <option value="{{ province.province_id }}" selected>{{ province.province_name }}</option>
+            {% else %}
+            <option value="{{ province.province_id }}">{{ province.province_name }}</option>
+            {% endif %}
+            {% endfor %}
+        </select>
+
+        <!-- District -->
+        <select name="district" id="id_district" class="px-4 py-2 border border-gray-300 rounded-lg">
+            <option value="">ស្រុកទាំងអស់</option>
+            {% for district in districts %}
+            {% if selected_district == district.district_id|stringformat:"s" %}
+            <option value="{{ district.district_id }}" selected>{{ district.district_name }}</option>
+            {% else %}
+            <option value="{{ district.district_id }}">{{ district.district_name }}</option>
+            {% endif %}
+            {% endfor %}
+        </select>
+
+        <!-- Commune -->
+        <select name="commune" id="id_commune" class="px-4 py-2 border border-gray-300 rounded-lg">
+            <option value="">ឃុំទាំងអស់</option>
+            {% for commune in communes %}
+            {% if selected_commune == commune.commune_id|stringformat:"s" %}
+            <option value="{{ commune.commune_id }}" selected>{{ commune.commune_name }}</option>
+            {% else %}
+            <option value="{{ commune.commune_id }}">{{ commune.commune_name }}</option>
+            {% endif %}
+            {% endfor %}
+        </select>
+
+        <button type="submit"
+            class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-center">ស្វែងរក</button>
     </form>
 </div>
+
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
     {% if villages %}
     <table class="w-full">
@@ -59,13 +100,15 @@
     </table>
     {% if villages.has_other_pages %}
     <div class="px-6 py-4 border-t flex justify-between items-center">
-        <p class="text-sm text-gray-600">បង្ហាញ {{ villages.start_index }}-{{ villages.end_index }} នៃ {{
-            villages.paginator.count }}</p>
+        <p class="text-sm text-gray-600">បង្ហាញ {{ villages.start_index }}-{{ villages.end_index }} នៃ {{ total_count }}
+        </p>
         <div class="flex gap-2">
-            {% if villages.has_previous %}<a href="?page={{ villages.previous_page_number }}&search={{ search }}"
+            {% if villages.has_previous %}<a
+                href="?page={{ villages.previous_page_number }}&search={{ search }}&province={{ selected_province }}&district={{ selected_district }}&commune={{ selected_commune }}"
                 class="px-3 py-1 border rounded-lg">មុន</a>{% endif %}
             <span class="px-3 py-1 bg-blue-600 text-white rounded-lg">{{ villages.number }}</span>
-            {% if villages.has_next %}<a href="?page={{ villages.next_page_number }}&search={{ search }}"
+            {% if villages.has_next %}<a
+                href="?page={{ villages.next_page_number }}&search={{ search }}&province={{ selected_province }}&district={{ selected_district }}&commune={{ selected_commune }}"
                 class="px-3 py-1 border rounded-lg">បន្ទាប់</a>{% endif %}
         </div>
     </div>
@@ -78,4 +121,49 @@
     </div>
     {% endif %}
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const provinceSelect = document.getElementById('id_province');
+        const districtSelect = document.getElementById('id_district');
+        const communeSelect = document.getElementById('id_commune');
+
+        provinceSelect.addEventListener('change', function () {
+            const provinceId = this.value;
+            districtSelect.innerHTML = '<option value="">ស្រុកទាំងអស់</option>';
+            communeSelect.innerHTML = '<option value="">ឃុំទាំងអស់</option>';
+
+            if (provinceId) {
+                fetch(`/citizen/ajax/load-districts/?province=${provinceId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(item => {
+                            const option = document.createElement('option');
+                            option.value = item.district_id;
+                            option.textContent = item.district_name;
+                            districtSelect.appendChild(option);
+                        });
+                    });
+            }
+        });
+
+        districtSelect.addEventListener('change', function () {
+            const districtId = this.value;
+            communeSelect.innerHTML = '<option value="">ឃុំទាំងអស់</option>';
+
+            if (districtId) {
+                fetch(`/citizen/ajax/load-communes/?district=${districtId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(item => {
+                            const option = document.createElement('option');
+                            option.value = item.commune_id;
+                            option.textContent = item.commune_name;
+                            communeSelect.appendChild(option);
+                        });
+                    });
+            }
+        });
+    });
+</script>
 {% endblock %}
