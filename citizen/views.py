@@ -37,17 +37,23 @@ def dashboard(request):
 # =====================================================
 
 def person_list(request):
-    """List all persons with search and filter"""
-    queryset = Person.objects.select_related('person_type', 'nationality').order_by('-created_at')
+    """List all persons with advanced search and filter"""
+    from datetime import date, timedelta
     
-    # Search
+    queryset = Person.objects.select_related(
+        'person_type', 'nationality', 'pob_province', 'pob_district', 'pob_commune', 'pob_village'
+    ).order_by('-created_at')
+    
+    # Basic Search
     search = request.GET.get('search', '')
     if search:
         queryset = queryset.filter(
             Q(name_kh__icontains=search) |
             Q(name_en__icontains=search) |
             Q(id_card_kh__icontains=search) |
-            Q(phone1__icontains=search)
+            Q(phone1__icontains=search) |
+            Q(phone2__icontains=search) |
+            Q(passport__icontains=search)
         )
     
     # Filter by sex
@@ -55,15 +61,93 @@ def person_list(request):
     if sex:
         queryset = queryset.filter(sex=sex)
     
+    # Filter by age range
+    min_age = request.GET.get('min_age', '')
+    max_age = request.GET.get('max_age', '')
+    today = date.today()
+    if min_age:
+        max_dob = today - timedelta(days=int(min_age) * 365)
+        queryset = queryset.filter(dob__lte=max_dob)
+    if max_age:
+        min_dob = today - timedelta(days=int(max_age) * 365)
+        queryset = queryset.filter(dob__gte=min_dob)
+    
+    # Filter by province
+    province_id = request.GET.get('province', '')
+    if province_id:
+        queryset = queryset.filter(pob_province_id=province_id)
+    
+    # Filter by district
+    district_id = request.GET.get('district', '')
+    if district_id:
+        queryset = queryset.filter(pob_district_id=district_id)
+    
+    # Filter by marital status
+    marital_status = request.GET.get('marital_status', '')
+    if marital_status:
+        queryset = queryset.filter(marital_status=marital_status)
+    
+    # Filter by ID Poor
+    is_id_poor = request.GET.get('is_id_poor', '')
+    if is_id_poor == 'yes':
+        queryset = queryset.filter(is_id_poor=True)
+    elif is_id_poor == 'no':
+        queryset = queryset.filter(is_id_poor=False)
+    
+    # Filter by disability
+    has_disability = request.GET.get('has_disability', '')
+    if has_disability == 'yes':
+        queryset = queryset.filter(has_disability=True)
+    elif has_disability == 'no':
+        queryset = queryset.filter(has_disability=False)
+    
+    # Filter by voter registration
+    is_voter = request.GET.get('is_voter', '')
+    if is_voter == 'yes':
+        queryset = queryset.filter(is_registered_voter=True)
+    elif is_voter == 'no':
+        queryset = queryset.filter(is_registered_voter=False)
+    
+    # Filter by person type
+    person_type_id = request.GET.get('person_type', '')
+    if person_type_id:
+        queryset = queryset.filter(person_type_id=person_type_id)
+    
+    # Filter by residence status
+    residence_status = request.GET.get('residence_status', '')
+    if residence_status:
+        queryset = queryset.filter(residence_status=residence_status)
+    
     # Pagination
-    paginator = Paginator(queryset, 10)
+    paginator = Paginator(queryset, 20)
     page = request.GET.get('page', 1)
     persons = paginator.get_page(page)
+    
+    # Get filter options
+    provinces = Province.objects.all().order_by('province_name')
+    districts = District.objects.all().order_by('district_name')
+    if province_id:
+        districts = districts.filter(province_id=province_id)
+    person_types = PersonType.objects.all()
     
     context = {
         'persons': persons,
         'search': search,
         'sex': sex,
+        'min_age': min_age,
+        'max_age': max_age,
+        'province': province_id,
+        'district': district_id,
+        'marital_status': marital_status,
+        'is_id_poor': is_id_poor,
+        'has_disability': has_disability,
+        'is_voter': is_voter,
+        'person_type': person_type_id,
+        'residence_status': residence_status,
+        'provinces': provinces,
+        'districts': districts,
+        'person_types': person_types,
+        'total_count': queryset.count(),
     }
     return render(request, 'citizen/person_list.html', context)
 
@@ -1238,3 +1322,171 @@ def quick_add_nationality(request):
         except Exception as e:
             return JsonResponse({'status': 'error', 'message': str(e)})
     return JsonResponse({'status': 'error', 'message': 'Method not allowed'}, status=405)
+
+
+# =====================================================
+# RANDOM POPULATION GENERATOR
+# =====================================================
+
+import random
+from datetime import date, timedelta
+
+# Khmer names data
+FIRST_NAMES_MALE = [
+    'សុខា', 'វុឌ្ឃី', 'រដ្ឋា', 'វិសាល', 'ពិសិដ្ឋ', 'សុភា', 'ដារ៉ា', 'ណារិទ្ធ', 'បូរិន', 'សុវណ្ណ',
+    'ធារិទ្ធ', 'វិទ្យា', 'សុខេង', 'ចាន់ថន', 'សម្បត្តិ', 'រតនា', 'សុវត្ថិ', 'វិចិត្រ', 'សុភាព', 'ថៃ',
+    'ចន្ទា', 'ស្រេង', 'រ៉េត', 'គឹមសៀ', 'សារុន', 'ពៅ', 'វិន', 'ដា', 'ផល្គុន', 'រ៉ន',
+]
+
+FIRST_NAMES_FEMALE = [
+    'សុគន្ធា', 'ស្រីពេជ្រ', 'សោភា', 'ចន្ទ្រា', 'នារី', 'មល្លិកា', 'បូផា', 'ចំរើន', 'រស្មី', 'សុភាព',
+    'ស្រីមុំ', 'ស្រីឡៃ', 'សុខលី', 'រ៉ានី', 'ស្រីនាថ', 'មុនី', 'ស្រីពៅ', 'ចន្នី', 'រតនា', 'លក្ខិណា',
+]
+
+LAST_NAMES = [
+    'សុខ', 'ចាន់', 'កែវ', 'ហ៊ុន', 'សម', 'ហេង', 'អ៊ុក', 'ណុប', 'វង់', 'ឈឿន',
+    'ម៉េង', 'រស់', 'ឡុង', 'ខឹម', 'សែន', 'ប៊ុន', 'ទួន', 'ម៉ៅ', 'ភា', 'ប៉ែន',
+]
+
+ETHNICITIES = ['ខ្មែរ', 'ចិន', 'វៀតណាម', 'ចាម', 'ឡាវ']
+ETHNICITY_WEIGHTS = [85, 5, 5, 3, 2]
+
+OCCUPATIONS = [
+    'កសិករ', 'អ្នកលក់ដូរ', 'គ្រូបង្រៀន', 'មន្ត្រីរាជការ', 'កម្មករ', 'អ្នកជំនួញ',
+    'អ្នកបើកបរ', 'វេជ្ជបណ្ឌិត', 'គិលានុបដ្ឋាក', 'សិស្សនិស្សិត', 'ជាងសំណង់', 'អ្នកផ្សារ',
+]
+
+
+def generate_population_page(request):
+    """Page for generating random population data"""
+    provinces = Province.objects.all()
+    return render(request, 'citizen/generate_population.html', {
+        'provinces': provinces,
+        'total_persons': Person.objects.count(),
+    })
+
+
+def generate_population_ajax(request):
+    """AJAX endpoint for generating random persons"""
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'POST required'}, status=405)
+    
+    import json
+    try:
+        data = json.loads(request.body)
+        count = int(data.get('count', 100))
+        province_ids = data.get('provinces', [])
+        min_age = int(data.get('min_age', 1))
+        max_age = int(data.get('max_age', 90))
+        male_percent = int(data.get('male_percent', 50))
+        
+        # Limit to 1000 per batch
+        count = min(count, 1000)
+        
+        # Get reference data
+        person_types = list(PersonType.objects.all())
+        nationalities = list(Nationality.objects.all())
+        
+        if province_ids:
+            provinces = list(Province.objects.filter(province_id__in=province_ids))
+        else:
+            provinces = list(Province.objects.all())
+        
+        if not provinces:
+            return JsonResponse({'status': 'error', 'message': 'No provinces found'})
+        
+        created = 0
+        errors = 0
+        
+        for i in range(count):
+            try:
+                person = generate_random_person(
+                    person_types, nationalities, provinces,
+                    min_age, max_age, male_percent
+                )
+                person.save()
+                created += 1
+            except Exception as e:
+                errors += 1
+        
+        return JsonResponse({
+            'status': 'success',
+            'created': created,
+            'errors': errors,
+            'total': Person.objects.count(),
+        })
+        
+    except Exception as e:
+        return JsonResponse({'status': 'error', 'message': str(e)})
+
+
+def generate_random_person(person_types, nationalities, provinces, min_age=1, max_age=90, male_percent=50):
+    """Generate a single random person"""
+    # Determine sex based on percentage
+    sex = 'M' if random.randint(1, 100) <= male_percent else 'F'
+    
+    # Generate name
+    if sex == 'M':
+        first_name = random.choice(FIRST_NAMES_MALE)
+    else:
+        first_name = random.choice(FIRST_NAMES_FEMALE)
+    
+    last_name = random.choice(LAST_NAMES)
+    name_kh = f'{last_name} {first_name}'
+
+    # Random date of birth
+    today = date.today()
+    min_days = min_age * 365
+    max_days = max_age * 365
+    age_days = random.randint(min_days, max_days)
+    dob = today - timedelta(days=age_days)
+
+    # Random place of birth
+    province = random.choice(provinces)
+    districts = list(District.objects.filter(province=province))
+    district = random.choice(districts) if districts else None
+    
+    commune = None
+    village = None
+    if district:
+        communes = list(Commune.objects.filter(district=district))
+        commune = random.choice(communes) if communes else None
+        if commune:
+            villages = list(Village.objects.filter(commune=commune))
+            village = random.choice(villages) if villages else None
+
+    # Create person
+    person = Person(
+        person_type=random.choice(person_types) if person_types else None,
+        name_kh=name_kh,
+        sex=sex,
+        dob=dob,
+        nationality=random.choice(nationalities) if nationalities else None,
+        phone1=random_phone() if random.random() > 0.3 else '',
+        phone2=random_phone() if random.random() > 0.8 else '',
+        ethnicity=random.choices(ETHNICITIES, weights=ETHNICITY_WEIGHTS)[0],
+        occupation=random.choice(OCCUPATIONS),
+        marital_status=random.choice(['single', 'married', 'divorced', 'widowed']),
+        pob_province=province,
+        pob_district=district,
+        pob_commune=commune,
+        pob_village=village,
+        is_registered_voter=random.random() > 0.3,
+        residence_status=random.choice(['permanent', 'temporary']),
+        is_id_poor=random.random() > 0.85,
+        has_disability=random.random() > 0.95,
+        has_criminal_record=random.random() > 0.98,
+    )
+
+    if person.is_id_poor:
+        person.id_poor_level = random.choice(['១', '២'])
+        person.id_poor_code = f'IDC-{random.randint(100000, 999999)}'
+
+    return person
+
+
+def random_phone():
+    """Generate random Cambodian phone number"""
+    prefixes = ['010', '011', '012', '015', '016', '017', '061', '069', '070', '077', '078', '085', '086', '092', '093', '095', '096', '097', '098', '099']
+    return f'{random.choice(prefixes)}{random.randint(100000, 999999)}'
+

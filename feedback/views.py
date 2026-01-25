@@ -383,3 +383,7 @@ def device_logout_all(request):
         messages.info(request, 'គ្មានឧបករណ៍ផ្សេងទៀតដែលត្រូវចាកចេញទេ។')
     
     return redirect('device_list')
+
+def project_diagram(request):
+    """View to display project structure and diagrams"""
+    return render(request, 'feedback/project_diagram.html')

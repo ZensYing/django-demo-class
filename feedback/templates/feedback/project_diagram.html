@@ -1,0 +1,200 @@
+{% extends 'feedback/base.html' %}
+
+{% block title %}Project Diagrams - គំនូសបំព្រួញគម្រោង{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">គំនូសបំព្រួញគម្រោង (Project Diagrams)</h1>
+    <p class="text-gray-600">ការបង្ហាញអំពីដំណើរការប្រព័ន្ធ រចនាសម្ព័ន្ធទិន្នន័យ និងលំហូរការងារ i18n</p>
+</div>
+
+<div class="space-y-8">
+    <!-- 1. Database Structure (ERD) -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+        <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
+            <h2 class="text-xl font-bold flex items-center gap-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4">
+                    </path>
+                </svg>
+                រចនាសម្ព័ន្ធមូលដ្ឋានទិន្នន័យ (Database Entity Relationship)
+            </h2>
+        </div>
+        <div class="p-8">
+            <!-- Skeleton for ERD -->
+            <div class="diagram-skeleton space-y-4">
+                <div class="skeleton w-full h-80 rounded-xl"></div>
+            </div>
+            <div class="mermaid bg-gray-50 p-6 rounded-xl overflow-x-auto opacity-0">
+                erDiagram
+                PERSON ||--o{ ADDRESS : "has"
+                PERSON ||--o{ DOCUMENT_ATTACH : "has"
+                PERSON ||--o{ FAMILY : "has"
+                PERSON ||--o{ EDUCATION : "has"
+                PERSON ||--o{ LANGUAGE : "has"
+                PERSON ||--o{ WORK_HISTORY : "has"
+                PERSON ||--o{ EQUIPMENT : "has"
+                PERSON ||--o{ HOME_PHOTO : "has"
+                PERSON ||--o{ HEALTH : "has"
+                PERSON ||--o{ PROPERTY : "has"
+                PERSON ||--o{ ELECTION : "has"
+                PERSON }|--|| PERSON_TYPE : "categorization"
+                PERSON }|--|| NATIONALITY : "citizenship"
+                PERSON }|--|| PROVINCE : "p_o_b"
+                DISTRICT }|--|| PROVINCE : "part_of"
+                COMMUNE }|--|| DISTRICT : "part_of"
+                VILLAGE }|--|| COMMUNE : "part_of"
+                FEEDBACK }|--|| FEEDBACK_TYPE : "categorization"
+                FEEDBACK ||--o{ ATTACHMENT : "has"
+            </div>
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                    <h3 class="font-bold text-blue-800 mb-2">តារាងស្នូល (Core Tables)</h3>
+                    <ul class="text-sm text-blue-700 space-y-1 list-disc pl-5">
+                        <li><strong>tbl_person:</strong> រក្សាទុកព័ត៌មានផ្ទាល់ខ្លួនរបស់ប្រជាពលរដ្ឋ</li>
+                        <li><strong>tbl_province/district/commune/village:</strong> រចនាសម្ព័ន្ធរដ្ឋបាល</li>
+                        <li><strong>tbl_feedback:</strong> ប្រព័ន្ធទទួលមតិកែលម្អ</li>
+                    </ul>
+                </div>
+                <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-100">
+                    <h3 class="font-bold text-indigo-800 mb-2">ទំនាក់ទំនង (Relationships)</h3>
+                    <p class="text-sm text-indigo-700">
+                        ប្រព័ន្ធប្រើប្រាស់ទំនាក់ទំនង <strong>One-to-Many (1:N)</strong> ច្រើនបំផុត
+                        ដែលអនុញ្ញាតឱ្យប្រជាពលរដ្ឋម្នាក់មាន អាសយដ្ឋានច្រើន ឯកសារភ្ជាប់ច្រើន និងប្រវត្តិការងារ/អប់រំច្រើន។
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Project Workflow (Architecture) -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+        <div class="px-6 py-4 bg-gradient-to-r from-emerald-600 to-teal-700 text-white">
+            <h2 class="text-xl font-bold flex items-center gap-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                    </path>
+                </svg>
+                លំហូរការងារគម្រោង (Project Workflow)
+            </h2>
+        </div>
+        <div class="p-8">
+            <!-- Skeleton for Workflow -->
+            <div class="diagram-skeleton space-y-4">
+                <div class="skeleton w-full h-96 rounded-xl"></div>
+            </div>
+            <div class="mermaid bg-gray-50 p-6 rounded-xl overflow-x-auto opacity-0">
+                graph TD
+                User([អ្នកប្រើប្រាស់ / User]) --> Auth{ផ្ទៀងផ្ទាត់ / Auth}
+                Auth -- បរាជ័យ --> Login[ទំព័រចូល / Login Page]
+                Auth -- ជោគជ័យ --> Dashboard[ផ្ទាំងគ្រប់គ្រង / Dashboard]
+
+                Dashboard --> Citizen[គ្រប់គ្រងប្រជាពលរដ្ឋ]
+                Dashboard --> Feedback[ប្រព័ន្ធមតិកែលម្អ]
+                Dashboard --> Occupation[ដានមុខរបរ]
+                Dashboard --> Admin[រដ្ឋបាល / Django Admin]
+
+                Citizen --> C_List[បញ្ជីប្រជាពលរដ្ឋ]
+                Citizen --> C_Create[បន្ថែមថ្មី]
+                Citizen --> C_Detail[ប្រវត្តិរូបពេញលេញ]
+
+                C_Detail --> Tabs[ព័ត៌មានលម្អិត: សុខភាព, ការងារ, អចលនទ្រព្យ, បោះឆ្នោត]
+
+                Feedback --> F_List[បញ្ជីមតិ]
+                Feedback --> F_Create[បញ្ចេញមតិ]
+                F_Create --> F_Attach[ភ្ជាប់ឯកសារ]
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. i18n Workflow -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+        <div class="px-6 py-4 bg-gradient-to-r from-orange-500 to-red-600 text-white">
+            <h2 class="text-xl font-bold flex items-center gap-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 5h12M9 3v2m1.048 9.5a18.022 18.022 0 01-3.827-5.802M11.5 9a18.022 18.022 0 01-3.827 5.802M9 9l1.048 9.5m0 0a18.022 18.022 0 01-3.827-5.802M11.239 12.35a18.022 18.022 0 01-3.827 5.802M5 19l4.5-8 4.5 8m-9.5-2h10">
+                    </path>
+                </svg>
+                ដំណើរការភាសាច្រើន (Internationalization - i18n)
+            </h2>
+        </div>
+        <div class="p-8">
+            <!-- Skeleton for i18n -->
+            <div class="diagram-skeleton space-y-4">
+                <div class="skeleton w-full h-48 rounded-xl"></div>
+            </div>
+            <div class="mermaid bg-gray-50 p-6 rounded-xl overflow-x-auto opacity-0">
+                graph LR
+                Source[កូដប្រភព / HTML & Python] --> Extract[ទាញយកអត្ថបទ - makemessages]
+                Extract --> LocaleFiles[ឯកសារ .po - Khmer/English]
+                LocaleFiles --> Translate[បកប្រែអត្ថបទ]
+                Translate --> Compile[ចងក្រង - compilemessages]
+                Compile --> MO[ឯកសារ .mo]
+
+                UserLang[ភាសាអ្នកប្រើប្រាស់] --> Middleware[Locale Middleware]
+                Middleware --> MO
+                MO --> Final[បង្ហាញចំណុចប្រទាក់ពីរភាសា]
+            </div>
+            <div class="mt-6 p-4 bg-orange-50 rounded-xl border border-orange-100">
+                <h3 class="font-bold text-orange-800 mb-2">របៀបការងារ i18n</h3>
+                <p class="text-sm text-orange-700">
+                    គម្រោងប្រើប្រាស់ Django i18n framework សម្រាប់បកប្រែចំណុចប្រទាក់ពី <strong>អង់គ្លេស (EN)</strong> ទៅ
+                    <strong>ខ្មែរ (KH)</strong>។ គ្រប់អត្ថបទក្នុង Template ត្រូវបានគ្រប់ដណ្តប់ដោយ
+                    <code>{% verbatim %}{% trans %}{% endverbatim %}</code> ឬ <code>_()</code> ក្នុងកូដ Python។
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Load Mermaid -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>
+    mermaid.initialize({
+        startOnLoad: true,
+        theme: 'neutral',
+        fontFamily: 'Inter, system-ui, sans-serif Khmer',
+        flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
+        securityLevel: 'loose',
+    });
+
+    // Hide skeletons after mermaid renders
+    mermaid.run().then(() => {
+        document.querySelectorAll('.diagram-skeleton').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.mermaid').forEach(el => el.classList.remove('opacity-0'));
+    });
+</script>
+
+<style>
+    @keyframes shimmer {
+        0% {
+            background-position: -468px 0;
+        }
+
+        100% {
+            background-position: 468px 0;
+        }
+    }
+
+    .skeleton {
+        background: #f6f7f8;
+        background-image: linear-gradient(to right, #f6f7f8 0%, #edeef1 20%, #f6f7f8 40%, #f6f7f8 100%);
+        background-repeat: no-repeat;
+        background-size: 800px 400px;
+        display: inline-block;
+        position: relative;
+        animation-duration: 1s;
+        animation-fill-mode: forwards;
+        animation-iteration-count: infinite;
+        animation-name: shimmer;
+        animation-timing-function: linear;
+    }
+
+    .mermaid {
+        transition: opacity 0.3s ease-in-out;
+    }
+</style>
+{% endblock %}

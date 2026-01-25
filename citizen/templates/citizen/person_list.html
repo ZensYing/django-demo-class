@@ -4,181 +4,418 @@
 
 {% block content %}
 <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-    <div>
-        <h1 class="text-3xl font-bold text-gray-800 mb-2">បញ្ជីប្រជាពលរដ្ឋ</h1>
-        <p class="text-gray-600">គ្រប់គ្រងទិន្នន័យប្រជាពលរដ្ឋទាំងអស់</p>
-    </div>
-    <a href="{% url 'citizen:person_create' %}"
-        class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-        </svg>
-        បន្ថែមប្រជាពលរដ្ឋ
-    </a>
+ <div>
+ <h1 class="text-3xl font-bold text-gray-800 mb-2">បញ្ជីប្រជាពលរដ្ឋ</h1>
+ <p class="text-gray-600">គ្រប់គ្រងទិន្នន័យប្រជាពលរដ្ឋទាំងអស់ • <span class="font-semibold text-blue-600">{{ total_count }} នាក់</span></p>
+ </div>
+ <div class="flex gap-2">
+ <a href="{% url 'citizen:generate_population' %}"
+ class="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z">
+ </path>
+ </svg>
+ បង្កើតចៃដន្យ
+ </a>
+ <a href="{% url 'citizen:person_create' %}"
+ class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6">
+ </path>
+ </svg>
+ បន្ថែមប្រជាពលរដ្ឋ
+ </a>
+ </div>
 </div>
 
-<!-- Search and Filter -->
-<div class="bg-white rounded-xl shadow-sm p-6 mb-6 border border-gray-100">
-    <form method="get" class="flex flex-col md:flex-row gap-4">
-        <div class="flex-1">
-            <input type="text" name="search" value="{{ search }}" placeholder="ស្វែងរកតាមឈ្មោះ, លេខអត្តសញ្ញាណប័ណ្ណ..."
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-        </div>
-        <div class="w-full md:w-48">
-            <select name="sex"
-                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                <option value="">ភេទទាំងអស់</option>
-                <option value="M" {% if sex == 'M' %}selected{% endif %}>ប្រុស</option>
-                <option value="F" {% if sex == 'F' %}selected{% endif %}>ស្រី</option>
-            </select>
-        </div>
-        <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-            <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-            </svg>
-            ស្វែងរក
-        </button>
-    </form>
+<!-- Advanced Search and Filter -->
+<div class="bg-white rounded-2xl shadow-lg border border-gray-100 mb-6 overflow-hidden">
+ <!-- Filter Header -->
+ <div class="px-6 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-100 flex items-center justify-between cursor-pointer"
+ onclick="toggleAdvancedFilter()">
+ <div class="flex items-center gap-3">
+ <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+ <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+ d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
+ </path>
+ </svg>
+ </div>
+ <div>
+ <h2 class="text-lg font-bold text-gray-800">ការស្វែងរកលម្អិត</h2>
+ <p class="text-sm text-gray-500">ចុចដើម្បីបើក/បិទតម្រង</p>
+ </div>
+ </div>
+ <svg id="filterChevron" class="w-5 h-5 text-gray-500 transition-transform" fill="none" stroke="currentColor"
+ viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+ </svg>
+ </div>
+
+ <!-- Filter Form -->
+ <form method="get" id="advancedFilterForm" class="hidden">
+ <div class="p-6 space-y-6">
+ <!-- Quick Search -->
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">ស្វែងរកលឿន</label>
+ <input type="text" name="search" value="{{ search }}"
+ placeholder="ស្វែងរកតាមឈ្មោះ, លេខអត្តសញ្ញាណប័ណ្ណ, ទូរស័ព្ទ..."
+ class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg">
+ </div>
+
+ <!-- Row 1: Basic Info -->
+ <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">ភេទ</label>
+ <select name="sex"
+ class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+ <option value="">ទាំងអស់</option>
+ <option value="M" {% if sex == 'M' %}selected{% endif %}>ប្រុស</option>
+ <option value="F" {% if sex == 'F' %}selected{% endif %}>ស្រី</option>
+ </select>
+ </div>
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">អាយុចាប់ពី</label>
+ <input type="number" name="min_age" value="{{ min_age }}" placeholder="ឧ. 18" min="0" max="120"
+ class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+ </div>
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">អាយុដល់</label>
+ <input type="number" name="max_age" value="{{ max_age }}" placeholder="ឧ. 65" min="0" max="120"
+ class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+ </div>
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">ស្ថានភាពគ្រួសារ</label>
+ <select name="marital_status"
+ class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+ <option value="">ទាំងអស់</option>
+ <option value="single" {% if marital_status == 'single' %}selected{% endif %}>នៅលីវ</option>
+ <option value="married" {% if marital_status == 'married' %}selected{% endif %}>មានគ្រួសារ
+ </option>
+ <option value="divorced" {% if marital_status == 'divorced' %}selected{% endif %}>លែងលះ</option>
+ <option value="widowed" {% if marital_status == 'widowed' %}selected{% endif %}>មេម៉ាយ/ពោះម៉ាយ
+ </option>
+ </select>
+ </div>
+ </div>
+
+ <!-- Row 2: Location -->
+ <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">ខេត្ត/រាជធានីកំណើត</label>
+ <select name="province" id="provinceFilter"
+ class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+ <option value="">ទាំងអស់</option>
+ {% for p in provinces %}
+ <option value="{{ p.province_id }}" {% if province == p.province_id|stringformat:"s" %}selected{% endif %}>{{ p.province_name }}</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">ស្រុក/ខណ្ឌកំណើត</label>
+ <select name="district" id="districtFilter"
+ class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+ <option value="">ទាំងអស់</option>
+ {% for d in districts %}
+ <option value="{{ d.district_id }}" {% if district == d.district_id|stringformat:"s" %}selected{% endif %}>{{ d.district_name }}</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">ប្រភេទប្រជាពលរដ្ឋ</label>
+ <select name="person_type"
+ class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+ <option value="">ទាំងអស់</option>
+ {% for pt in person_types %}
+ <option value="{{ pt.person_type_id }}" {% if person_type == pt.person_type_id|stringformat:"s" %}selected{% endif %}>{{ pt.person_type_name }}</option>
+ {% endfor %}
+ </select>
+ </div>
+ </div>
+
+ <!-- Row 3: Status Filters -->
+ <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">ស្ថានភាពស្នាក់នៅ</label>
+ <select name="residence_status"
+ class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+ <option value="">ទាំងអស់</option>
+ <option value="permanent" {% if residence_status == 'permanent' %}selected{% endif %}>អចិន្ត្រៃយ៍
+ (K4)</option>
+ <option value="temporary" {% if residence_status == 'temporary' %}selected{% endif %}>បណ្តោះអាសន្ន
+ (K2)</option>
+ </select>
+ </div>
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">ប័ណ្ណក្រីក្រ</label>
+ <select name="is_id_poor"
+ class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+ <option value="">ទាំងអស់</option>
+ <option value="yes" {% if is_id_poor == 'yes' %}selected{% endif %}>មាន</option>
+ <option value="no" {% if is_id_poor == 'no' %}selected{% endif %}>គ្មាន</option>
+ </select>
+ </div>
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">ពិការភាព</label>
+ <select name="has_disability"
+ class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+ <option value="">ទាំងអស់</option>
+ <option value="yes" {% if has_disability == 'yes' %}selected{% endif %}>មាន</option>
+ <option value="no" {% if has_disability == 'no' %}selected{% endif %}>គ្មាន</option>
+ </select>
+ </div>
+ <div>
+ <label class="block text-sm font-medium text-gray-700 mb-2">អ្នកបោះឆ្នោត</label>
+ <select name="is_voter"
+ class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+ <option value="">ទាំំងអស់</option>
+ <option value="yes" {% if is_voter == 'yes' %}selected{% endif %}>បានចុះឈ្មោះ</option>
+ <option value="no" {% if is_voter == 'no' %}selected{% endif %}>មិនទាន់ចុះឈ្មោះ</option>
+ </select>
+ </div>
+ </div>
+ </div>
+
+ <!-- Filter Actions -->
+ <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex flex-col md:flex-row gap-3">
+ <button type="submit"
+ class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-semibold">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+ d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+ </svg>
+ ស្វែងរក
+ </button>
+ <a href="{% url 'citizen:person_list' %}"
+ class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-colors font-semibold">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+ d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+ </path>
+ </svg>
+ សម្អាតតម្រង
+ </a>
+ </div>
+ </form>
+
+ <!-- Active Filters Display -->
+ {% if search or sex or min_age or max_age or province or district or marital_status or is_id_poor or has_disability or is_voter or person_type or residence_status %}
+ <div class="px-6 py-3 bg-blue-50 border-t border-blue-100 flex flex-wrap gap-2 items-center">
+ <span class="text-sm text-blue-700 font-medium">តម្រងសកម្ម:</span>
+ {% if search %}<span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs">ស្វែងរក: {{ search }}</span>{% endif %}
+ {% if sex %}<span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs">ភេទ: {% if sex == 'M' %}ប្រុស{% else %}ស្រី{% endif %}</span>{% endif %}
+ {% if min_age %}<span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs">អាយុ≥{{ min_age }}</span>{% endif %}
+ {% if max_age %}<span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs">អាយុ≤{{ max_age }}</span>{% endif %}
+ {% if marital_status %}<span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs">ស្ថានភាពគ្រួសារ:
+ {{ marital_status }}</span>{% endif %}
+ {% if is_id_poor %}<span class="px-2 py-1 bg-orange-100 text-orange-700 rounded-full text-xs">ប័ណ្ណក្រីក្រ: {% if is_id_poor == 'yes' %}មាន{% else %}គ្មាន{% endif %}</span>{% endif %}
+ {% if has_disability %}<span class="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs">ពិការភាព: {% if has_disability == 'yes' %}មាន{% else %}គ្មាន{% endif %}</span>{% endif %}
+ {% if is_voter %}<span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs">អ្នកបោះឆ្នោត: {% if is_voter == 'yes' %}បាន{% else %}មិនទាន់{% endif %}</span>{% endif %}
+ </div>
+ {% endif %}
 </div>
 
 <!-- Persons List -->
-<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-    {% if persons %}
-    <div class="overflow-x-auto">
-        <table class="w-full">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">រូបថត
-                    </th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">ឈ្មោះ
-                    </th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">ភេទ
-                    </th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                        ថ្ងៃកំណើត</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                        ទូរស័ព្ទ</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">ប្រភេទ
-                    </th>
-                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                        សកម្មភាព</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-                {% for person in persons %}
-                <tr class="hover:bg-gray-50">
-                    <td class="px-6 py-4">
-                        <div
-                            class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden">
-                            {% if person.photo %}
-                            <img src="{{ person.photo.url }}" alt="{{ person.name_kh }}"
-                                class="w-full h-full object-cover">
-                            {% else %}
-                            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                            </svg>
-                            {% endif %}
-                        </div>
-                    </td>
-                    <td class="px-6 py-4">
-                        <div>
-                            <p class="font-medium text-gray-800">{{ person.name_kh }}</p>
-                            <p class="text-sm text-gray-500">{{ person.name_en }}</p>
-                        </div>
-                    </td>
-                    <td class="px-6 py-4">
-                        <span
-                            class="text-xs px-2 py-1 rounded-full {% if person.sex == 'M' %}bg-blue-100 text-blue-700{% else %}bg-pink-100 text-pink-700{% endif %}">
-                            {{ person.get_sex_display }}
-                        </span>
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600">
-                        {{ person.dob|date:"d/m/Y" }}
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600">
-                        {{ person.phone1|default:"-" }}
-                    </td>
-                    <td class="px-6 py-4 text-sm text-gray-600">
-                        {{ person.person_type.person_type_name|default:"-" }}
-                    </td>
-                    <td class="px-6 py-4">
-                        <div class="flex items-center justify-end gap-2">
-                            <a href="{% url 'citizen:person_detail' pk=person.pk %}"
-                                class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg" title="មើល">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
-                                    </path>
-                                </svg>
-                            </a>
-                            <a href="{% url 'citizen:person_edit' pk=person.pk %}"
-                                class="p-2 text-yellow-600 hover:bg-yellow-50 rounded-lg" title="កែប្រែ">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
-                                    </path>
-                                </svg>
-                            </a>
-                            <a href="{% url 'citizen:person_delete' pk=person.pk %}"
-                                class="p-2 text-red-600 hover:bg-red-50 rounded-lg" title="លុប">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
-                                    </path>
-                                </svg>
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+<div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+ {% if persons %}
+ <div class="overflow-x-auto">
+ <table class="w-full">
+ <thead class="bg-gray-50">
+ <tr>
+ <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">រូបថត
+ </th>
+ <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">ឈ្មោះ
+ </th>
+ <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">ភេទ
+ </th>
+ <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+ ថ្ងៃកំណើត</th>
+ <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+ ទូរស័ព្ទ</th>
+ <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+ ខេត្តកំណើត</th>
+ <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+ ស្ថានភាព</th>
+ <th class="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
+ សកម្មភាព</th>
+ </tr>
+ </thead>
+ <tbody class="divide-y divide-gray-200">
+ {% for person in persons %}
+ <tr class="hover:bg-gray-50 transition-colors">
+ <td class="px-6 py-4">
+ <div
+ class="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center overflow-hidden shadow-sm">
+ {% if person.photo %}
+ <img src="{{ person.photo.url }}" alt="{{ person.name_kh }}"
+ class="w-full h-full object-cover">
+ {% else %}
+ <span class="text-white font-bold text-sm">{{ person.name_kh|slice:":1" }}</span>
+ {% endif %}
+ </div>
+ </td>
+ <td class="px-6 py-4">
+ <div>
+ <p class="font-semibold text-gray-800">{{ person.name_kh }}</p>
+ <p class="text-sm text-gray-500">{{ person.name_en|default:"-" }}</p>
+ </div>
+ </td>
+ <td class="px-6 py-4">
+ <span
+ class="text-xs px-2.5 py-1 rounded-full font-medium {% if person.sex == 'M' %}bg-blue-100 text-blue-700{% else %}bg-pink-100 text-pink-700{% endif %}">
+ {{ person.get_sex_display }}
+ </span>
+ </td>
+ <td class="px-6 py-4 text-sm text-gray-600">
+ {{ person.dob|date:"d/m/Y" }}
+ </td>
+ <td class="px-6 py-4 text-sm text-gray-600">
+ {{ person.phone1|default:"-" }}
+ </td>
+ <td class="px-6 py-4 text-sm text-gray-600">
+ {{ person.pob_province.province_name|default:"-" }}
+ </td>
+ <td class="px-6 py-4">
+ <div class="flex flex-wrap gap-1">
+ {% if person.is_id_poor %}
+ <span class="px-1.5 py-0.5 bg-orange-100 text-orange-700 rounded text-xs">ក្រីក្រ</span>
+ {% endif %}
+ {% if person.has_disability %}
+ <span class="px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-xs">ពិការ</span>
+ {% endif %}
+ {% if person.is_registered_voter %}
+ <span class="px-1.5 py-0.5 bg-green-100 text-green-700 rounded text-xs">អ្នកបោះឆ្នោត</span>
+ {% endif %}
+ </div>
+ </td>
+ <td class="px-6 py-4">
+ <div class="flex items-center justify-end gap-1">
+ <a href="{% url 'citizen:person_detail' pk=person.pk %}"
+ class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="មើល">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+ d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+ d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+ </path>
+ </svg>
+ </a>
+ <a href="{% url 'citizen:person_edit' pk=person.pk %}"
+ class="p-2 text-yellow-600 hover:bg-yellow-50 rounded-lg transition-colors"
+ title="កែប្រែ">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+ d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+ </path>
+ </svg>
+ </a>
+ <a href="{% url 'citizen:person_delete' pk=person.pk %}"
+ class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="លុប">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+ d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+ </path>
+ </svg>
+ </a>
+ </div>
+ </td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
 
-    <!-- Pagination -->
-    {% if persons.has_other_pages %}
-    <div class="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
-        <p class="text-sm text-gray-600">
-            បង្ហាញ {{ persons.start_index }}-{{ persons.end_index }} នៃ {{ persons.paginator.count }} លទ្ធផល
-        </p>
-        <div class="flex items-center gap-2">
-            {% if persons.has_previous %}
-            <a href="?page={{ persons.previous_page_number }}&search={{ search }}&sex={{ sex }}"
-                class="px-3 py-1 border border-gray-300 rounded-lg hover:bg-gray-50">មុន</a>
-            {% endif %}
+ <!-- Pagination -->
+ {% if persons.has_other_pages %}
+ <div class="px-6 py-4 border-t border-gray-200 flex flex-col md:flex-row items-center justify-between gap-4">
+ <p class="text-sm text-gray-600">
+ បង្ហាញ {{ persons.start_index }}-{{ persons.end_index }} នៃ {{ persons.paginator.count }} លទ្ធផល
+ </p>
+ <div class="flex items-center gap-2">
+ {% if persons.has_previous %}
+ <a href="?page={{ persons.previous_page_number }}&search={{ search }}&sex={{ sex }}&min_age={{ min_age }}&max_age={{ max_age }}&province={{ province }}&district={{ district }}&marital_status={{ marital_status }}&is_id_poor={{ is_id_poor }}&has_disability={{ has_disability }}&is_voter={{ is_voter }}&person_type={{ person_type }}&residence_status={{ residence_status }}"
+ class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">មុន</a>
+ {% endif %}
 
-            <span class="px-3 py-1 bg-blue-600 text-white rounded-lg">{{ persons.number }}</span>
+ <span class="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold">{{ persons.number }}</span>
+ <span class="text-gray-500">/ {{ persons.paginator.num_pages }}</span>
 
-            {% if persons.has_next %}
-            <a href="?page={{ persons.next_page_number }}&search={{ search }}&sex={{ sex }}"
-                class="px-3 py-1 border border-gray-300 rounded-lg hover:bg-gray-50">បន្ទាប់</a>
-            {% endif %}
-        </div>
-    </div>
-    {% endif %}
-    {% else %}
-    <div class="text-center py-12">
-        <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
-            </path>
-        </svg>
-        <h3 class="text-lg font-medium text-gray-800 mb-2">មិនមានប្រជាពលរដ្ឋ</h3>
-        <p class="text-gray-500 mb-4">{% if search %}រកមិនឃើញលទ្ធផលសម្រាប់ "{{ search }}"{% else
-            %}ចាប់ផ្តើមដោយបន្ថែមប្រជាពលរដ្ឋដំបូង{% endif %}</p>
-        <a href="{% url 'citizen:person_create' %}"
-            class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6">
-                </path>
-            </svg>
-            បន្ថែមប្រជាពលរដ្ឋ
-        </a>
-    </div>
-    {% endif %}
+ {% if persons.has_next %}
+ <a href="?page={{ persons.next_page_number }}&search={{ search }}&sex={{ sex }}&min_age={{ min_age }}&max_age={{ max_age }}&province={{ province }}&district={{ district }}&marital_status={{ marital_status }}&is_id_poor={{ is_id_poor }}&has_disability={{ has_disability }}&is_voter={{ is_voter }}&person_type={{ person_type }}&residence_status={{ residence_status }}"
+ class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">បន្ទាប់</a>
+ {% endif %}
+ </div>
+ </div>
+ {% endif %}
+ {% else %}
+ <div class="text-center py-16">
+ <svg class="w-20 h-20 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+ d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+ </path>
+ </svg>
+ <h3 class="text-xl font-bold text-gray-800 mb-2">មិនមានប្រជាពលរដ្ឋ</h3>
+ <p class="text-gray-500 mb-6">{% if search %}រកមិនឃើញលទ្ធផលសម្រាប់ "{{ search }}"{% else %}ចាប់ផ្តើមដោយបន្ថែមប្រជាពលរដ្ឋដំបូង{% endif %}</p>
+ <div class="flex justify-center gap-3">
+ <a href="{% url 'citizen:generate_population' %}"
+ class="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors font-semibold">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+ d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+ </svg>
+ បង្កើតទិន្នន័យចៃដន្យ
+ </a>
+ <a href="{% url 'citizen:person_create' %}"
+ class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-semibold">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+ d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+ </svg>
+ បន្ថែមប្រជាពលរដ្ឋ
+ </a>
+ </div>
+ </div>
+ {% endif %}
 </div>
+
+<!-- Hidden input to tell JS if filters are active -->
+<input type="hidden" id="hasActiveFilters"
+ value="{% if search or sex or min_age or max_age or province or district or marital_status or is_id_poor or has_disability or is_voter or person_type or residence_status %}1{% else %}0{% endif %}">
+
+<script>
+ // Toggle advanced filter
+ function toggleAdvancedFilter() {
+ var form = document.getElementById('advancedFilterForm');
+ var chevron = document.getElementById('filterChevron');
+ form.classList.toggle('hidden');
+ chevron.classList.toggle('rotate-180');
+ }
+
+ // Auto-show filter if any filter is active
+ document.addEventListener('DOMContentLoaded', function () {
+ var hasActiveFilters = document.getElementById('hasActiveFilters').value === '1';
+ if (hasActiveFilters) {
+ toggleAdvancedFilter();
+ }
+ });
+
+ // Province-District cascade
+ document.getElementById('provinceFilter').addEventListener('change', function () {
+ var provinceId = this.value;
+ var districtSelect = document.getElementById('districtFilter');
+
+ if (provinceId) {
+ fetch('/citizen/ajax/load-districts/?province_id=' + provinceId)
+ .then(function (response) { return response.json(); })
+ .then(function (data) {
+ districtSelect.innerHTML = '<option value="">ទាំងអស់</option>';
+ data.districts.forEach(function (d) {
+ districtSelect.innerHTML += '<option value="' + d.id + '">' + d.name + '</option>';
+ });
+ });
+ } else {
+ districtSelect.innerHTML = '<option value="">ទាំងអស់</option>';
+ }
+ });
+</script>
 {% endblock %}

@@ -112,6 +112,17 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{% url 'citizen:generate_population' %}"
+                        class="flex items-center gap-3 px-6 py-2 text-purple-300 hover:bg-purple-800 hover:text-white border-l-4 border-transparent text-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 10V3L4 14h7v7l9-11h-7z">
+                            </path>
+                        </svg>
+                        បង្កើតទិន្នន័យចៃដន្យ
+                    </a>
+                </li>
+                <li>
                     <a href="{% url 'citizen:person_type_list' %}"
                         class="flex items-center gap-3 px-6 py-2 text-blue-100 hover:bg-blue-800 hover:text-white border-l-4 border-transparent text-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -340,6 +351,22 @@
                 </li>
             </ul>
         </div>
+
+        <!-- System Section -->
+        <div class="px-6 pt-4 pb-2 text-xs font-semibold text-blue-300 uppercase tracking-wider">ប្រព័ន្ធ (System)</div>
+        <ul>
+            <li>
+                <a href="{% url 'project_diagram' %}"
+                    class="flex items-center gap-3 px-6 py-3 text-blue-100 hover:bg-blue-800 hover:text-white border-l-4 border-transparent">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2m0 0V7a2 2 0 012-2h2a2 2 0 012 2m-6 9a2 2 0 012-2h2a2 2 0 012 2m-6-4a2 2 0 012-2h2a2 2 0 012 2m-6-4a2 2 0 012-2h2a2 2 0 012 2">
+                        </path>
+                    </svg>
+                    គំនូសបំព្រួញគម្រោង (Diagram)
+                </a>
+            </li>
+        </ul>
 
         <!-- Admin Link -->
         <div class="px-6 pt-4 pb-2 text-xs font-semibold text-blue-300 uppercase tracking-wider">Admin</div>

@@ -27,4 +27,7 @@ urlpatterns = [
     path('devices/', views.device_list, name='device_list'),
     path('devices/<str:session_key>/logout/', views.device_logout, name='device_logout'),
     path('devices/logout-all/', views.device_logout_all, name='device_logout_all'),
+    
+    # Project Diagram
+    path('diagram/', views.project_diagram, name='project_diagram'),
 ]

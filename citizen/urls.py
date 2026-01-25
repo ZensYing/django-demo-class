@@ -105,4 +105,8 @@ urlpatterns = [
     # Quick Add APIs
     path('api/quick-add/person-type/', views.quick_add_person_type, name='quick_add_person_type'),
     path('api/quick-add/nationality/', views.quick_add_nationality, name='quick_add_nationality'),
+    
+    # Random Population Generator
+    path('generate-population/', views.generate_population_page, name='generate_population'),
+    path('api/generate-population/', views.generate_population_ajax, name='generate_population_ajax'),
 ]
