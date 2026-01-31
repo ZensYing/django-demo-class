@@ -1,11 +1,126 @@
+# =====================================================
+# Python
+# =====================================================
 __pycache__/
 *.py[cod]
 *$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# =====================================================
+# Virtual Environment
+# =====================================================
 env/
 venv/
+ENV/
+.venv/
+
+# =====================================================
+# Environment Variables
+# =====================================================
 .env
+.env.local
+.env.*.local
+*.env
+
+# =====================================================
+# Database
+# =====================================================
+db.sqlite3
+*.sqlite3
+*.dump
+*.sql
+*_backup.json
+*_backup.zip
+citizen_monitor_db_backup.*
+
+# =====================================================
+# IDE / Editor
+# =====================================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# =====================================================
+# OS Generated
+# =====================================================
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# =====================================================
+# Django
+# =====================================================
 *.log
+*.pot
+local_settings.py
 staticfiles/
+static_collected/
+
+# =====================================================
+# Media Files (User Uploads)
+# =====================================================
 media/
-# db.sqlite3 is INTENTIONALLY OMITTED to match user request
+
+# =====================================================
+# Testing
+# =====================================================
+.coverage
+htmlcov/
+.tox/
+.nox/
+.pytest_cache/
+coverage.xml
+*.cover
+.hypothesis/
+
+# =====================================================
+# Jupyter Notebook
+# =====================================================
+.ipynb_checkpoints/
+
+# =====================================================
+# Misc
+# =====================================================
+*.bak
+*.tmp
+*.temp
+.cache/
+*.pid
+*.seed
+node_modules/
+
+# =====================================================
+# Secrets & Credentials
+# =====================================================
+secrets.json
+credentials.json
+*.pem
+*.key

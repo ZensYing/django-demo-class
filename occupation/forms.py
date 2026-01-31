@@ -49,12 +49,30 @@ class OccupationNameTypeForm(forms.ModelForm):
 
 
 class OccupationForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Optimize person field to prevent loading all data
+        if self.instance and self.instance.pk:
+            # If editing, allow the current person
+            self.fields['person'].queryset = Person.objects.filter(pk=self.instance.person.pk)
+        elif self.data and self.data.get('person'):
+            # If submitting form, allow the selected person
+            try:
+                person_id = int(self.data.get('person'))
+                self.fields['person'].queryset = Person.objects.filter(pk=person_id)
+            except (ValueError, TypeError):
+                self.fields['person'].queryset = Person.objects.none()
+        else:
+            # Otherwise, start empty (will be populated by Select2)
+            self.fields['person'].queryset = Person.objects.none()
+
     class Meta:
         model = Occupation
         fields = ['person', 'occupation_type', 'occupation_name_type', 'profit', 'doc_attach']
         widgets = {
             'person': forms.Select(attrs={
                 'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'id': 'id_person_select2', # Add ID for Select2
             }),
             'occupation_type': forms.Select(attrs={
                 'class': 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent',

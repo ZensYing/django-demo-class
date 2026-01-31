@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.db.models import Q, Count
 from django.core.paginator import Paginator
+from django import forms
 
 from .models import (
     Nationality, PersonType, AddressType, Province, District, Commune, Village,
@@ -18,18 +19,103 @@ from .forms import (
 
 
 def dashboard(request):
-    """Citizen management dashboard"""
-    context = {
-        'total_persons': Person.objects.count(),
+    """Citizen management dashboard - Returns skeleton page immediately"""
+    return render(request, 'citizen/dashboard.html')
+
+
+def dashboard_data(request):
+    """API endpoint for dashboard data - called via AJAX"""
+    # Optimized single query for counts
+    aggregates = Person.objects.aggregate(
+        total=Count('person_id'),
+        male=Count('person_id', filter=Q(sex='M')),
+        female=Count('person_id', filter=Q(sex='F')),
+    )
+    
+    # Recent persons
+    recent_persons = list(Person.objects.order_by('-created_at')[:5].values(
+        'person_id', 'name_kh', 'name_en', 'sex', 'photo'
+    ))
+    
+    return JsonResponse({
+        'total_persons': aggregates['total'],
         'total_provinces': Province.objects.count(),
         'total_districts': District.objects.count(),
         'total_communes': Commune.objects.count(),
         'total_villages': Village.objects.count(),
-        'male_count': Person.objects.filter(sex='M').count(),
-        'female_count': Person.objects.filter(sex='F').count(),
-        'recent_persons': Person.objects.order_by('-created_at')[:5],
+        'male_count': aggregates['male'],
+        'female_count': aggregates['female'],
+        'recent_persons': recent_persons,
+    })
+
+
+def analytics(request):
+    """Citizen analytics view - Returns skeleton page immediately"""
+    # Just render the page, data will be loaded via AJAX
+    return render(request, 'citizen/analytics.html')
+
+
+def analytics_data(request):
+    """API endpoint for analytics data - called via AJAX"""
+    from datetime import date
+    
+    # Get current year for age calculation
+    current_year = date.today().year
+    
+    # Use a single aggregation query for all counts
+    aggregates = Person.objects.aggregate(
+        total=Count('person_id'),
+        id_poor=Count('person_id', filter=Q(is_id_poor=True)),
+        disability=Count('person_id', filter=Q(has_disability=True)),
+        migrant=Count('person_id', filter=Q(is_migrant=True)),
+        voter=Count('person_id', filter=Q(is_registered_voter=True)),
+        criminal=Count('person_id', filter=Q(has_criminal_record=True)),
+    )
+    
+    # Sex Distribution
+    sex_data = list(Person.objects.values('sex').annotate(count=Count('sex')))
+    
+    # Marital Status
+    marital_data = list(Person.objects.values('marital_status').annotate(count=Count('marital_status')))
+    
+    # Residence Status
+    residence_data = list(Person.objects.values('residence_status').annotate(count=Count('residence_status')))
+    
+    # Province Distribution (Top 10)
+    province_data = list(Person.objects.filter(pob_province__isnull=False).values('pob_province__province_name').annotate(count=Count('person_id')).order_by('-count')[:10])
+    
+    # Age Distribution - Use database-level calculation
+    age_aggregates = Person.objects.filter(dob__isnull=False).aggregate(
+        age_0_5=Count('person_id', filter=Q(dob__year__gte=current_year - 5)),
+        age_6_17=Count('person_id', filter=Q(dob__year__lt=current_year - 5, dob__year__gte=current_year - 17)),
+        age_18_35=Count('person_id', filter=Q(dob__year__lt=current_year - 17, dob__year__gte=current_year - 35)),
+        age_36_60=Count('person_id', filter=Q(dob__year__lt=current_year - 35, dob__year__gte=current_year - 60)),
+        age_60_plus=Count('person_id', filter=Q(dob__year__lt=current_year - 60)),
+    )
+    
+    age_groups = {
+        '0-5 (កុមារតូច)': age_aggregates['age_0_5'] or 0,
+        '6-17 (យុវវ័យ)': age_aggregates['age_6_17'] or 0,
+        '18-35 (យុវជន)': age_aggregates['age_18_35'] or 0,
+        '36-60 (មនុស្សពេញវ័យ)': age_aggregates['age_36_60'] or 0,
+        '60+ (មនុស្សចាស់)': age_aggregates['age_60_plus'] or 0
     }
-    return render(request, 'citizen/dashboard.html', context)
+    
+    return JsonResponse({
+        'total_persons': aggregates['total'],
+        'sex_data': sex_data,
+        'marital_data': marital_data,
+        'residence_data': residence_data,
+        'province_data': province_data,
+        'age_groups': age_groups,
+        'indicators': {
+            'មានប័ណ្ណក្រីក្រ': aggregates['id_poor'],
+            'មានពិការភាព': aggregates['disability'],
+            'ចំណាកស្រុក': aggregates['migrant'],
+            'ចុះឈ្មោះបោះឆ្នោត': aggregates['voter'],
+            'ធ្លាប់មានទោស': aggregates['criminal']
+        }
+    })
 
 
 # =====================================================
@@ -152,19 +238,50 @@ def person_list(request):
     return render(request, 'citizen/person_list.html', context)
 
 
+from occupation.forms import OccupationForm
+
 def person_create(request):
     """Create a new person"""
     if request.method == 'POST':
         form = PersonForm(request.POST, request.FILES)
+        occupation_form = OccupationForm(request.POST, request.FILES, prefix='occupation')
+        
+        # The person field is handled automatically by the view, so it's not required in the form
+        if 'person' in occupation_form.fields:
+            occupation_form.fields['person'].required = False
+            occupation_form.fields['person'].widget = forms.HiddenInput() # Hide it validation-wise/UI-wise logic
+
+        # Check if basic person form is valid
         if form.is_valid():
-            person = form.save()
-            messages.success(request, f'បានបង្កើតប្រវត្តិរូប {person.name_kh} ដោយជោគជ័យ!')
-            return redirect('citizen:person_detail', pk=person.pk)
+            # Check occupation form:
+            # 1. If it has data, it must be valid
+            # 2. If it is empty, we skip it
+            occupation_valid = occupation_form.is_valid()
+            occupation_empty = not occupation_form.has_changed()
+            
+            if occupation_valid or occupation_empty:
+                person = form.save()
+                
+                # Only save occupation if user entered data
+                if not occupation_empty:
+                    occupation = occupation_form.save(commit=False)
+                    occupation.person = person
+                    occupation.save()
+                    occupation_form.save_m2m()
+                    messages.success(request, f'បានបង្កើតប្រវត្តិរូប {person.name_kh} និងព័ត៌មានមុខរបរដោយជោគជ័យ!')
+                else:
+                    messages.success(request, f'បានបង្កើតប្រវត្តិរូប {person.name_kh} ដោយជោគជ័យ!')
+                    
+                return redirect('citizen:person_detail', pk=person.pk)
     else:
         form = PersonForm()
+        occupation_form = OccupationForm(prefix='occupation')
+        if 'person' in occupation_form.fields:
+            occupation_form.fields['person'].required = False
     
     context = {
         'form': form,
+        'occupation_form': occupation_form,
         'title': 'បង្កើតប្រវត្តិរូបថ្មី',
         'button_text': 'បង្កើត',
     }
@@ -194,17 +311,55 @@ def person_detail(request, pk):
 def person_edit(request, pk):
     """Edit a person"""
     person = get_object_or_404(Person, pk=pk)
+    
+    # Get existing occupation if any
+    from occupation.models import Occupation
+    existing_occupation = Occupation.objects.filter(person=person).first()
+    
     if request.method == 'POST':
         form = PersonForm(request.POST, request.FILES, instance=person)
+        
+        if existing_occupation:
+            occupation_form = OccupationForm(request.POST, request.FILES, prefix='occupation', instance=existing_occupation)
+        else:
+            occupation_form = OccupationForm(request.POST, request.FILES, prefix='occupation')
+        
+        # The person field is handled automatically by the view
+        if 'person' in occupation_form.fields:
+            occupation_form.fields['person'].required = False
+            occupation_form.fields['person'].widget = forms.HiddenInput()
+        
         if form.is_valid():
-            form.save()
-            messages.success(request, f'បានកែប្រែប្រវត្តិរូប {person.name_kh} ដោយជោគជ័យ!')
-            return redirect('citizen:person_detail', pk=pk)
+            occupation_valid = occupation_form.is_valid()
+            occupation_empty = not occupation_form.has_changed()
+            
+            if occupation_valid or occupation_empty:
+                form.save()
+                
+                # Only save occupation if user entered data
+                if not occupation_empty and occupation_valid:
+                    occupation = occupation_form.save(commit=False)
+                    occupation.person = person
+                    occupation.save()
+                    occupation_form.save_m2m()
+                    messages.success(request, f'បានកែប្រែប្រវត្តិរូប {person.name_kh} និងព័ត៌មានមុខរបរដោយជោគជ័យ!')
+                else:
+                    messages.success(request, f'បានកែប្រែប្រវត្តិរូប {person.name_kh} ដោយជោគជ័យ!')
+                    
+                return redirect('citizen:person_detail', pk=pk)
     else:
         form = PersonForm(instance=person)
+        if existing_occupation:
+            occupation_form = OccupationForm(prefix='occupation', instance=existing_occupation)
+        else:
+            occupation_form = OccupationForm(prefix='occupation')
+        
+        if 'person' in occupation_form.fields:
+            occupation_form.fields['person'].required = False
     
     context = {
         'form': form,
+        'occupation_form': occupation_form,
         'person': person,
         'title': f'កែប្រែប្រវត្តិរូប: {person.name_kh}',
         'button_text': 'រក្សាទុក',
@@ -1324,6 +1479,58 @@ def quick_add_nationality(request):
     return JsonResponse({'status': 'error', 'message': 'Method not allowed'}, status=405)
 
 
+def quick_add_occupation_type(request):
+    """AJAX view to create a new OccupationType on the fly"""
+    if request.method == 'POST':
+        import json
+        from occupation.models import OccupationType
+        try:
+            data = json.loads(request.body)
+            name = data.get('name')
+            if name:
+                obj, created = OccupationType.objects.get_or_create(occupation_type_name=name)
+                return JsonResponse({'status': 'success', 'id': obj.occupation_type_id, 'name': obj.occupation_type_name})
+            return JsonResponse({'status': 'error', 'message': 'Name is required'})
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)})
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed'}, status=405)
+
+
+def quick_add_occupation_name_type(request):
+    """AJAX view to create a new OccupationNameType on the fly"""
+    if request.method == 'POST':
+        import json
+        from occupation.models import OccupationNameType
+        try:
+            data = json.loads(request.body)
+            name = data.get('name')
+            if name:
+                obj, created = OccupationNameType.objects.get_or_create(occupation_name_type=name)
+                return JsonResponse({'status': 'success', 'id': obj.occupation_name_type_id, 'name': obj.occupation_name_type})
+            return JsonResponse({'status': 'error', 'message': 'Name is required'})
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)})
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed'}, status=405)
+
+
+def quick_add_profit(request):
+    """AJAX view to create a new Profit on the fly"""
+    if request.method == 'POST':
+        import json
+        from occupation.models import Profit
+        try:
+            data = json.loads(request.body)
+            name = data.get('name')
+            if name:
+                obj, created = Profit.objects.get_or_create(profit_name=name)
+                return JsonResponse({'status': 'success', 'id': obj.profit_id, 'name': obj.profit_name})
+            return JsonResponse({'status': 'error', 'message': 'Name is required'})
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)})
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed'}, status=405)
+
+
+
 # =====================================================
 # RANDOM POPULATION GENERATOR
 # =====================================================
@@ -1489,4 +1696,38 @@ def random_phone():
     """Generate random Cambodian phone number"""
     prefixes = ['010', '011', '012', '015', '016', '017', '061', '069', '070', '077', '078', '085', '086', '092', '093', '095', '096', '097', '098', '099']
     return f'{random.choice(prefixes)}{random.randint(100000, 999999)}'
+
+
+def search_persons(request):
+    """AJAX endpoint to search persons for Select2/autocomplete"""
+    query = request.GET.get('term', '')
+    page = int(request.GET.get('page', 1))
+    page_size = 20
+    
+    queryset = Person.objects.all().order_by('-created_at')
+    
+    if query:
+        queryset = queryset.filter(
+            Q(name_kh__icontains=query) |
+            Q(name_en__icontains=query) |
+            Q(id_card_kh__icontains=query) |
+            Q(phone1__icontains=query)
+        )
+    
+    paginator = Paginator(queryset, page_size)
+    persons = paginator.get_page(page)
+    
+    results = []
+    for person in persons:
+        results.append({
+            'id': person.pk,
+            'text': f"{person.name_kh} ({person.sex}) - {person.dob.strftime('%d/%m/%Y') if person.dob else 'N/A'}"
+        })
+        
+    return JsonResponse({
+        'results': results,
+        'pagination': {
+            'more': persons.has_next()
+        }
+    })
 

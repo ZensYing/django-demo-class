@@ -1,0 +1,156 @@
+{% extends 'feedback/base.html' %}
+{% load static %}
+
+{% block title %}ស្ថិតិ និងរបាយការណ៍ - Occupation Analytics{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">ស្ថិតិ និងរបាយការណ៍មុខរបរ</h1>
+    <p class="text-gray-600">ការវិភាគទិន្នន័យមុខរបរ និងប្រាក់ចំណូល</p>
+</div>
+
+<!-- Stats Card -->
+<div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8 w-full md:w-1/3">
+    <div class="flex items-center justify-between">
+        <div>
+            <p class="text-sm text-gray-500 mb-1">មុខរបរសរុប</p>
+            <p class="text-3xl font-bold text-gray-800">{{ total_occupations }}</p>
+        </div>
+        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                </path>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <!-- Occupation Type Distribution -->
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">ប្រភេទមុខរបរ</h3>
+        <div class="relative h-80">
+            <canvas id="typeChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Profit Distribution -->
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">កម្រិតប្រាក់ចំណូល</h3>
+        <div class="relative h-80">
+            <canvas id="profitChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Occupation Name Type (Full Width) -->
+<div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
+    <h3 class="text-lg font-semibold text-gray-800 mb-4">ឈ្មោះប្រភេទមុខរបរ</h3>
+    <div class="relative h-80">
+        <canvas id="nameTypeChart"></canvas>
+    </div>
+</div>
+
+<!-- Data Passing -->
+{{ type_data|json_script:"typeData" }}
+{{ name_type_data|json_script:"nameTypeData" }}
+{{ profit_data|json_script:"profitData" }}
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Common Options
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: {
+                            family: "'Kantumruy Pro', sans-serif"
+                        }
+                    }
+                }
+            }
+        };
+
+        // 1. Occupation Type Chart
+        const typeRaw = JSON.parse(document.getElementById('typeData').textContent);
+        const typeLabels = typeRaw.map(item => item.occupation_type__occupation_type_name || 'N/A');
+        const typeValues = typeRaw.map(item => item.count);
+
+        new Chart(document.getElementById('typeChart'), {
+            type: 'pie',
+            data: {
+                labels: typeLabels,
+                datasets: [{
+                    data: typeValues,
+                    backgroundColor: [
+                        '#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#6366F1', '#EC4899'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: commonOptions
+        });
+
+        // 2. Profit Chart
+        const profitRaw = JSON.parse(document.getElementById('profitData').textContent);
+        const profitLabels = profitRaw.map(item => item.profit__profit_name || 'N/A');
+        const profitValues = profitRaw.map(item => item.count);
+
+        new Chart(document.getElementById('profitChart'), {
+            type: 'bar',
+            data: {
+                labels: profitLabels,
+                datasets: [{
+                    label: 'ចំនួន',
+                    data: profitValues,
+                    backgroundColor: '#10B981',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                ...commonOptions,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // 3. Name Type Chart
+        const nameTypeRaw = JSON.parse(document.getElementById('nameTypeData').textContent);
+        const nameTypeLabels = nameTypeRaw.map(item => item.occupation_name_type__occupation_name_type || 'N/A');
+        const nameTypeValues = nameTypeRaw.map(item => item.count);
+
+        new Chart(document.getElementById('nameTypeChart'), {
+            type: 'bar',
+            data: {
+                labels: nameTypeLabels,
+                datasets: [{
+                    label: 'ចំនួន',
+                    data: nameTypeValues,
+                    backgroundColor: '#8B5CF6',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                ...commonOptions,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

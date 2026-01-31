@@ -6,6 +6,9 @@ app_name = 'citizen'
 urlpatterns = [
     # Dashboard
     path('', views.dashboard, name='dashboard'),
+    path('api/dashboard-data/', views.dashboard_data, name='dashboard_data'),
+    path('analytics/', views.analytics, name='analytics'),
+    path('api/analytics-data/', views.analytics_data, name='analytics_data'),
     
     # Person (Citizens)
     path('persons/', views.person_list, name='person_list'),
@@ -105,8 +108,14 @@ urlpatterns = [
     # Quick Add APIs
     path('api/quick-add/person-type/', views.quick_add_person_type, name='quick_add_person_type'),
     path('api/quick-add/nationality/', views.quick_add_nationality, name='quick_add_nationality'),
+    path('api/quick-add/occupation-type/', views.quick_add_occupation_type, name='quick_add_occupation_type'),
+    path('api/quick-add/occupation-name-type/', views.quick_add_occupation_name_type, name='quick_add_occupation_name_type'),
+    path('api/quick-add/profit/', views.quick_add_profit, name='quick_add_profit'),
     
     # Random Population Generator
     path('generate-population/', views.generate_population_page, name='generate_population'),
     path('api/generate-population/', views.generate_population_ajax, name='generate_population_ajax'),
+    
+    # Search
+    path('api/search-persons/', views.search_persons, name='search_persons'),
 ]

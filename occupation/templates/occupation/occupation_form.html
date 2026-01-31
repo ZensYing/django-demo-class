@@ -2,7 +2,8 @@
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
 <div class="mb-8">
-    <a href="{% url 'occupation:occupation_list' %}" class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-4">Back to List</a>
+    <a href="{% url 'occupation:occupation_list' %}"
+        class="inline-flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-4">Back to List</a>
     <h1 class="text-3xl font-bold text-gray-800">{{ title }}</h1>
 </div>
 <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
@@ -18,9 +19,105 @@
             {% endfor %}
         </div>
         <div class="mt-8 flex items-center justify-end gap-4">
-            <a href="{% url 'occupation:occupation_list' %}" class="px-6 py-2 border border-gray-300 rounded-lg">Cancel</a>
+            <a href="{% url 'occupation:occupation_list' %}"
+                class="px-6 py-2 border border-gray-300 rounded-lg">Cancel</a>
             <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg">{{ button_text }}</button>
         </div>
     </form>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<!-- jQuery and Select2 -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<style>
+    /* Custom Select2 Styling to match Tailwind */
+    .select2-container--default .select2-selection--single {
+        background-color: #fff;
+        border: 1px solid #d1d5db;
+        /* gray-300 */
+        border-radius: 0.5rem;
+        /* rounded-lg */
+        height: 42px;
+        /* Match standard input height */
+        display: flex;
+        align-items: center;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #374151;
+        /* gray-700 */
+        line-height: 42px;
+        padding-left: 1rem;
+        padding-right: 2rem;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px;
+        right: 10px;
+    }
+
+    .select2-container--default .select2-dropdown {
+        border-color: #d1d5db;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .select2-container--default .select2-search--dropdown .select2-search__field {
+        border: 1px solid #d1d5db;
+        border-radius: 0.375rem;
+        padding: 0.5rem;
+    }
+
+    .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+        background-color: #2563eb;
+        /* blue-600 */
+        color: white;
+    }
+</style>
+
+<script>
+    $(document).ready(function () {
+        $('#id_person_select2').select2({
+            ajax: {
+                url: "{% url 'citizen:search_persons' %}",
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return {
+                        term: params.term,
+                        page: params.page
+                    };
+                },
+                processResults: function (data, params) {
+                    params.page = params.page || 1;
+                    return {
+                        results: data.results,
+                        pagination: {
+                            more: data.pagination.more
+                        }
+                    };
+                },
+                cache: true
+            },
+            placeholder: 'ស្វែងរកប្រជាពលរដ្ឋ (ឈ្មោះ, អត្តសញ្ញាណប័ណ្ណ...)',
+            minimumInputLength: 0,
+            width: '100%',
+            language: {
+                inputTooShort: function () {
+                    return "សូមវាយបញ្ចូលឈ្មោះ ឬលេខអត្តសញ្ញាណប័ណ្ណ";
+                },
+                noResults: function () {
+                    return "រកមិនឃើញទិន្នន័យ";
+                },
+                searching: function () {
+                    return "កំពុងស្វែងរក...";
+                }
+            }
+        });
+    });
+</script>
 {% endblock %}

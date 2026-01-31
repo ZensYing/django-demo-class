@@ -1,0 +1,322 @@
+{% extends 'feedback/base.html' %}
+{% load static %}
+
+{% block title %}ស្ថិតិ និងរបាយការណ៍ - Citizen Analytics{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-2">ស្ថិតិ និងរបាយការណ៍ប្រជាពលរដ្ឋ</h1>
+    <p class="text-gray-600">ការវិភាគទិន្នន័យប្រជាពលរដ្ឋសរុប និងតាមប្រភេទផ្សេងៗ</p>
+</div>
+
+<!-- Indicators Cards -->
+<div id="indicators-container" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
+    <!-- Skeleton Loading for Indicators -->
+    {% for i in "12345" %}
+    <div class="skeleton-card bg-white rounded-xl shadow-sm p-4 border border-gray-100">
+        <div class="skeleton h-4 w-24 mb-2 bg-gray-200 rounded animate-pulse"></div>
+        <div class="skeleton h-8 w-16 bg-gray-300 rounded animate-pulse"></div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Charts Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <!-- Sex Distribution -->
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">សមាត្រភេទ</h3>
+        <div class="relative h-64">
+            <div id="sexChartSkeleton" class="skeleton-chart flex items-center justify-center h-full">
+                <div class="w-32 h-32 rounded-full bg-gray-200 animate-pulse"></div>
+            </div>
+            <canvas id="sexChart" style="display: none;"></canvas>
+        </div>
+    </div>
+
+    <!-- Age Distribution -->
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">កម្រិតអាយុ</h3>
+        <div class="relative h-64">
+            <div id="ageChartSkeleton" class="skeleton-chart flex items-end justify-around h-full gap-2 pb-4">
+                <div class="w-12 h-20 bg-gray-200 rounded animate-pulse"></div>
+                <div class="w-12 h-32 bg-gray-200 rounded animate-pulse"></div>
+                <div class="w-12 h-48 bg-gray-200 rounded animate-pulse"></div>
+                <div class="w-12 h-36 bg-gray-200 rounded animate-pulse"></div>
+                <div class="w-12 h-24 bg-gray-200 rounded animate-pulse"></div>
+            </div>
+            <canvas id="ageChart" style="display: none;"></canvas>
+        </div>
+    </div>
+
+    <!-- Marital Status -->
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">ស្ថានភាពគ្រួសារ</h3>
+        <div class="relative h-64">
+            <div id="maritalChartSkeleton" class="skeleton-chart flex items-center justify-center h-full">
+                <div class="w-32 h-32 rounded-full bg-gray-200 animate-pulse"></div>
+            </div>
+            <canvas id="maritalChart" style="display: none;"></canvas>
+        </div>
+    </div>
+
+    <!-- Residence Status -->
+    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">ស្ថានភាពស្នាក់នៅ</h3>
+        <div class="relative h-64">
+            <div id="residenceChartSkeleton" class="skeleton-chart flex items-center justify-center h-full">
+                <div class="w-32 h-32 rounded-full bg-gray-200 animate-pulse"></div>
+            </div>
+            <canvas id="residenceChart" style="display: none;"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Province Chart (Full Width) -->
+<div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-8">
+    <h3 class="text-lg font-semibold text-gray-800 mb-4">ខេត្តកំណើត (១០ លំដាប់ដំបូង)</h3>
+    <div class="relative h-80">
+        <div id="provinceChartSkeleton" class="skeleton-chart flex items-end justify-around h-full gap-2 pb-4">
+            <div class="w-16 h-40 bg-gray-200 rounded animate-pulse"></div>
+            <div class="w-16 h-56 bg-gray-200 rounded animate-pulse"></div>
+            <div class="w-16 h-64 bg-gray-200 rounded animate-pulse"></div>
+            <div class="w-16 h-48 bg-gray-200 rounded animate-pulse"></div>
+            <div class="w-16 h-36 bg-gray-200 rounded animate-pulse"></div>
+            <div class="w-16 h-32 bg-gray-200 rounded animate-pulse"></div>
+            <div class="w-16 h-28 bg-gray-200 rounded animate-pulse"></div>
+            <div class="w-16 h-24 bg-gray-200 rounded animate-pulse"></div>
+            <div class="w-16 h-20 bg-gray-200 rounded animate-pulse"></div>
+            <div class="w-16 h-16 bg-gray-200 rounded animate-pulse"></div>
+        </div>
+        <canvas id="provinceChart" style="display: none;"></canvas>
+    </div>
+</div>
+
+<!-- Loading Overlay Message -->
+<div id="loadingMessage"
+    class="fixed bottom-4 right-4 bg-blue-600 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2">
+    <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+        </path>
+    </svg>
+    <span>កំពុងទាញយកទិន្នន័យ...</span>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Fetch analytics data via AJAX
+        fetch('{% url "citizen:analytics_data" %}')
+            .then(response => response.json())
+            .then(data => {
+                // Hide loading message
+                document.getElementById('loadingMessage').style.display = 'none';
+
+                // Render indicators
+                renderIndicators(data.indicators);
+
+                // Render charts
+                renderCharts(data);
+            })
+            .catch(error => {
+                console.error('Error loading analytics:', error);
+                document.getElementById('loadingMessage').innerHTML = `
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>មានបញ្ហាក្នុងការទាញយកទិន្នន័យ</span>
+                `;
+                document.getElementById('loadingMessage').classList.remove('bg-blue-600');
+                document.getElementById('loadingMessage').classList.add('bg-red-600');
+            });
+
+        function renderIndicators(indicators) {
+            const container = document.getElementById('indicators-container');
+            container.innerHTML = '';
+
+            for (const [label, value] of Object.entries(indicators)) {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-xl shadow-sm p-4 border border-gray-100 transform transition-all duration-300 hover:scale-105';
+                card.innerHTML = `
+                    <p class="text-sm text-gray-500 mb-1">${label}</p>
+                    <p class="text-2xl font-bold text-gray-800">${value.toLocaleString()}</p>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        function renderCharts(data) {
+            // Common Options
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: {
+                                family: "'Kantumruy Pro', sans-serif"
+                            }
+                        }
+                    }
+                }
+            };
+
+            // 1. Sex Chart
+            document.getElementById('sexChartSkeleton').style.display = 'none';
+            document.getElementById('sexChart').style.display = 'block';
+
+            const sexRaw = data.sex_data;
+            const sexLabels = sexRaw.map(item => item.sex === 'M' ? 'ប្រុស' : 'ស្រី');
+            const sexValues = sexRaw.map(item => item.count);
+            const sexColors = sexRaw.map(item => item.sex === 'M' ? '#3B82F6' : '#EC4899');
+
+            new Chart(document.getElementById('sexChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: sexLabels,
+                    datasets: [{
+                        data: sexValues,
+                        backgroundColor: sexColors,
+                        borderWidth: 0
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // 2. Age Chart
+            document.getElementById('ageChartSkeleton').style.display = 'none';
+            document.getElementById('ageChart').style.display = 'block';
+
+            const ageRaw = data.age_groups;
+            const ageLabels = Object.keys(ageRaw);
+            const ageValues = Object.values(ageRaw);
+
+            new Chart(document.getElementById('ageChart'), {
+                type: 'bar',
+                data: {
+                    labels: ageLabels,
+                    datasets: [{
+                        label: 'ចំនួន',
+                        data: ageValues,
+                        backgroundColor: '#10B981',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    ...commonOptions,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            // 3. Marital Chart
+            document.getElementById('maritalChartSkeleton').style.display = 'none';
+            document.getElementById('maritalChart').style.display = 'block';
+
+            const maritalRaw = data.marital_data;
+            const maritalMap = {
+                'single': 'នៅលីវ',
+                'married': 'មានគ្រួសារ',
+                'divorced': 'លែងលះ',
+                'widowed': 'មេម៉ាយ/ពោះម៉ាយ'
+            };
+            const maritalLabels = maritalRaw.map(item => maritalMap[item.marital_status] || item.marital_status);
+            const maritalValues = maritalRaw.map(item => item.count);
+            const maritalColors = ['#F59E0B', '#6366F1', '#EF4444', '#8B5CF6'];
+
+            new Chart(document.getElementById('maritalChart'), {
+                type: 'pie',
+                data: {
+                    labels: maritalLabels,
+                    datasets: [{
+                        data: maritalValues,
+                        backgroundColor: maritalColors,
+                        borderWidth: 0
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // 4. Residence Chart
+            document.getElementById('residenceChartSkeleton').style.display = 'none';
+            document.getElementById('residenceChart').style.display = 'block';
+
+            const resRaw = data.residence_data;
+            const resMap = {
+                'permanent': 'អចិន្ត្រៃយ៍',
+                'temporary': 'បណ្តោះអាសន្ន'
+            };
+            const resLabels = resRaw.map(item => resMap[item.residence_status] || item.residence_status);
+            const resValues = resRaw.map(item => item.count);
+
+            new Chart(document.getElementById('residenceChart'), {
+                type: 'pie',
+                data: {
+                    labels: resLabels,
+                    datasets: [{
+                        data: resValues,
+                        backgroundColor: ['#0EA5E9', '#A855F7'],
+                        borderWidth: 0
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // 5. Province Chart
+            document.getElementById('provinceChartSkeleton').style.display = 'none';
+            document.getElementById('provinceChart').style.display = 'block';
+
+            const provRaw = data.province_data;
+            const provLabels = provRaw.map(item => item.pob_province__province_name);
+            const provValues = provRaw.map(item => item.count);
+
+            new Chart(document.getElementById('provinceChart'), {
+                type: 'bar',
+                data: {
+                    labels: provLabels,
+                    datasets: [{
+                        label: 'ចំនួន',
+                        data: provValues,
+                        backgroundColor: '#6366F1',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    ...commonOptions,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+    });
+</script>
+
+<style>
+    @keyframes pulse {
+
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.5;
+        }
+    }
+
+    .animate-pulse {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+</style>
+{% endblock %}

@@ -19,6 +19,28 @@ def dashboard(request):
     return render(request, 'occupation/dashboard.html', context)
 
 
+def analytics(request):
+    """Occupation analytics view"""
+    total_occupations = Occupation.objects.count()
+    
+    # Occupation Type Distribution
+    type_data = list(Occupation.objects.values('occupation_type__occupation_type_name').annotate(count=Count('occupation_id')).order_by('-count'))
+    
+    # Occupation Name Type Distribution
+    name_type_data = list(Occupation.objects.values('occupation_name_type__occupation_name_type').annotate(count=Count('occupation_id')).order_by('-count'))
+    
+    # Profit Distribution
+    profit_data = list(Occupation.objects.values('profit__profit_name').annotate(count=Count('occupation_id')).order_by('profit__profit_name'))
+    
+    context = {
+        'total_occupations': total_occupations,
+        'type_data': type_data,
+        'name_type_data': name_type_data,
+        'profit_data': profit_data,
+    }
+    return render(request, 'occupation/analytics.html', context)
+
+
 # =====================================================
 # OCCUPATION TYPE VIEWS
 # =====================================================

@@ -99,19 +99,19 @@
                 <label class="block text-sm font-medium text-gray-700 mb-3">ទីកន្លែងកំណើត</label>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">{{ form.pob_province.label }}</label>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">ខេត្តកំណើត</label>
                         {{ form.pob_province }}
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">{{ form.pob_district.label }}</label>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">ស្រុកកំណើត</label>
                         {{ form.pob_district }}
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">{{ form.pob_commune.label }}</label>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">ឃុំកំណើត</label>
                         {{ form.pob_commune }}
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-500 mb-1">{{ form.pob_village.label }}</label>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">ភូមិកំណើត</label>
                         {{ form.pob_village }}
                     </div>
                 </div>
@@ -138,6 +138,66 @@
             </div>
         </div>
 
+        <!-- Occupation Details (Optional) -->
+        {% if occupation_form %}
+        <h3 class="text-lg font-semibold text-gray-800 mt-8 mb-4 border-b pb-2">ព័ត៌មានលម្អិតមុខរបរ (Occupation Details)
+        </h3>
+        <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">ប្រភេទមុខរបរ</label>
+                    <div class="flex gap-2">
+                        <div class="flex-grow">{{ occupation_form.occupation_type }}</div>
+                        <button type="button" onclick="quickAdd('occupation-type')"
+                            class="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 shadow-sm"
+                            title="បន្ថែមថ្មី">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    {{ occupation_form.occupation_type.errors }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">ឈ្មោះប្រភេទមុខរបរ</label>
+                    <div class="flex gap-2">
+                        <div class="flex-grow">{{ occupation_form.occupation_name_type }}</div>
+                        <button type="button" onclick="quickAdd('occupation-name-type')"
+                            class="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 shadow-sm"
+                            title="បន្ថែមថ្មី">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    {{ occupation_form.occupation_name_type.errors }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">ចន្លោះប្រាក់ចំណូល</label>
+                    <div class="flex gap-2">
+                        <div class="flex-grow">{{ occupation_form.profit }}</div>
+                        <button type="button" onclick="quickAdd('profit')"
+                            class="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 shadow-sm"
+                            title="បន្ថែមថ្មី">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    {{ occupation_form.profit.errors }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">ឯកសារភ្ជាប់</label>
+                    {{ occupation_form.doc_attach }}
+                    {{ occupation_form.doc_attach.errors }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
         <!-- Residence & Social -->
         <h3 class="text-lg font-semibold text-gray-800 mt-8 mb-4 border-b pb-2">ស្ថានភាពស្នាក់នៅ & សង្គម</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -152,15 +212,15 @@
                     សៀវភៅស្នាក់នៅ/គ្រួសារ
                 </h4>
                 <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.residence_status.label }}</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">ស្ថានភាពស្នាក់នៅ</label>
                     {{ form.residence_status }}
                 </div>
                 <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.family_book_number.label }}</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">លេខសៀវភៅ</label>
                     {{ form.family_book_number }}
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.relationship_to_head.label }}</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">ទំនាក់ទំនង</label>
                     {{ form.relationship_to_head }}
                 </div>
             </div>
@@ -180,7 +240,7 @@
                 <div class="mb-4 pb-4 border-b border-purple-200">
                     <div class="flex items-center gap-2 mb-2">
                         {{ form.is_id_poor }}
-                        <label class="text-sm font-medium text-gray-700">{{ form.is_id_poor.label }}</label>
+                        <label class="text-sm font-medium text-gray-700">មានប័ណ្ណក្រីក្រ</label>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         {{ form.id_poor_level }}
@@ -192,7 +252,7 @@
                 <div class="mb-4 pb-4 border-b border-purple-200">
                     <div class="flex items-center gap-2 mb-2">
                         {{ form.has_disability }}
-                        <label class="text-sm font-medium text-gray-700">{{ form.has_disability.label }}</label>
+                        <label class="text-sm font-medium text-gray-700">មានពិការភាព</label>
                     </div>
                     {{ form.disability_desc }}
                 </div>
@@ -201,7 +261,7 @@
                 <div>
                     <div class="flex items-center gap-2 mb-2">
                         {{ form.is_migrant }}
-                        <label class="text-sm font-medium text-gray-700">{{ form.is_migrant.label }}</label>
+                        <label class="text-sm font-medium text-gray-700">ចំណាកស្រុក</label>
                     </div>
                     {{ form.migration_details }}
                 </div>
@@ -222,10 +282,10 @@
                 </h4>
                 <div class="flex items-center gap-3 mb-4">
                     {{ form.is_registered_voter }}
-                    <label class="text-sm font-medium text-gray-700">{{ form.is_registered_voter.label }}</label>
+                    <label class="text-sm font-medium text-gray-700">បានចុះឈ្មោះបោះឆ្នោត</label>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.voting_office.label }}</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">ការិយាល័យបោះឆ្នោត</label>
                     {{ form.voting_office }}
                     {{ form.voting_office.errors }}
                 </div>
@@ -243,15 +303,15 @@
                 </h4>
                 <div class="flex items-center gap-3 mb-4">
                     {{ form.has_criminal_record }}
-                    <label class="text-sm font-medium text-gray-700">{{ form.has_criminal_record.label }}</label>
+                    <label class="text-sm font-medium text-gray-700">ធ្លាប់មានទោស</label>
                 </div>
                 <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.criminal_record_count.label }}</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">ចំនួនដងជាប់ទោស</label>
                     {{ form.criminal_record_count }}
                     {{ form.criminal_record_count.errors }}
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.criminal_record_detail.label }}</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">បរិយាយអំពីទោស</label>
                     {{ form.criminal_record_detail }}
                     {{ form.criminal_record_detail.errors }}
                 </div>
@@ -262,12 +322,12 @@
         <h3 class="text-lg font-semibold text-gray-800 mt-8 mb-4 border-b pb-2">អាសយដ្ឋាន & រូបថត</h3>
         <div class="grid grid-cols-1 gap-6">
             <div class="md:col-span-2">
-                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.map_location.label }}</label>
+                <label class="block text-sm font-medium text-gray-700 mb-2">ទីតាំងផែនទី</label>
                 {{ form.map_location }}
                 {{ form.map_location.errors }}
             </div>
             <div class="md:col-span-2">
-                <label class="block text-sm font-medium text-gray-700 mb-2">{{ form.photo.label }}</label>
+                <label class="block text-sm font-medium text-gray-700 mb-2">រូបថត</label>
                 {% if person and person.photo %}
                 <div class="mb-4">
                     <img src="{{ person.photo.url }}" alt="Current photo" class="w-32 h-32 object-cover rounded-lg">
@@ -283,7 +343,8 @@
             <a href="{% url 'citizen:person_list' %}"
                 class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">បោះបង់</a>
             <button type="submit"
-                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">{{ button_text }}</button>
+                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">{{ button_text
+                }}</button>
         </div>
     </form>
 </div>
@@ -326,6 +387,12 @@
             title.textContent = 'បន្ថែមប្រភេទប្រជាពលរដ្ឋថ្មី';
         } else if (type === 'nationality') {
             title.textContent = 'បន្ថែមសញ្ជាតិថ្មី';
+        } else if (type === 'occupation-type') {
+            title.textContent = 'បន្ថែមប្រភេទមុខរបរថ្មី';
+        } else if (type === 'occupation-name-type') {
+            title.textContent = 'បន្ថែមឈ្មោះប្រភេទមុខរបរថ្មី';
+        } else if (type === 'profit') {
+            title.textContent = 'បន្ថែមចន្លោះប្រាក់ចំណូលថ្មី';
         }
 
         modal.classList.remove('hidden');
@@ -374,6 +441,15 @@
         } else if (currentQuickAddType === 'nationality') {
             url = '/citizen/api/quick-add/nationality/';
             selectId = 'id_nationality';
+        } else if (currentQuickAddType === 'occupation-type') {
+            url = '/citizen/api/quick-add/occupation-type/';
+            selectId = 'id_occupation-occupation_type';
+        } else if (currentQuickAddType === 'occupation-name-type') {
+            url = '/citizen/api/quick-add/occupation-name-type/';
+            selectId = 'id_occupation-occupation_name_type';
+        } else if (currentQuickAddType === 'profit') {
+            url = '/citizen/api/quick-add/profit/';
+            selectId = 'id_occupation-profit';
         }
 
         fetch(url, {
@@ -438,9 +514,7 @@
 
         if (districtSelect) {
             districtSelect.addEventListener('change', function () {
-                const url = "{% url 'citizen:ajax_load_communes' %}"; // Need to check if this URL exists or create it
-                // Actually I need load_communes and load_villages
-                // I have load_communes in views.py (Step 1271)
+                const url = "{% url 'citizen:ajax_load_communes' %}";
                 const districtId = this.value;
 
                 communeSelect.innerHTML = '<option value="">---------</option>';
@@ -457,10 +531,6 @@
                 }
             });
         }
-
-        // I need load_villages API.
-        // I'll create it if not exists.
-        // Assuming I'll add load_villages view and URL.
 
         if (communeSelect) {
             communeSelect.addEventListener('change', function () {

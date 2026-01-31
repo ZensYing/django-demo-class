@@ -9,99 +9,64 @@
 </div>
 
 <!-- Stats Cards -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-    <!-- Total Persons -->
-    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+<div id="stats-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Skeleton: Total Persons -->
+    <div class="skeleton-card bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-sm text-gray-500 mb-1">ប្រជាពលរដ្ឋសរុប</p>
-                <p class="text-3xl font-bold text-gray-800">{{ total_persons }}</p>
+                <div class="skeleton h-4 w-24 mb-2 bg-gray-200 rounded animate-pulse"></div>
+                <div class="skeleton h-8 w-20 bg-gray-300 rounded animate-pulse"></div>
             </div>
-            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
-                    </path>
-                </svg>
-            </div>
+            <div class="w-12 h-12 bg-gray-200 rounded-lg animate-pulse"></div>
         </div>
-        <div class="mt-4 flex items-center gap-4 text-sm">
-            <span class="text-blue-600">
-                <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                </svg>
-                ប្រុស: {{ male_count }}
-            </span>
-            <span class="text-pink-600">
-                <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                </svg>
-                ស្រី: {{ female_count }}
-            </span>
+        <div class="mt-4 flex items-center gap-4">
+            <div class="skeleton h-4 w-16 bg-gray-200 rounded animate-pulse"></div>
+            <div class="skeleton h-4 w-16 bg-gray-200 rounded animate-pulse"></div>
         </div>
     </div>
 
-    <!-- Total Provinces -->
-    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+    <!-- Skeleton: Provinces -->
+    <div class="skeleton-card bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-sm text-gray-500 mb-1">ខេត្ត/រាជធានី</p>
-                <p class="text-3xl font-bold text-gray-800">{{ total_provinces }}</p>
+                <div class="skeleton h-4 w-20 mb-2 bg-gray-200 rounded animate-pulse"></div>
+                <div class="skeleton h-8 w-16 bg-gray-300 rounded animate-pulse"></div>
             </div>
-            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                </svg>
-            </div>
+            <div class="w-12 h-12 bg-gray-200 rounded-lg animate-pulse"></div>
         </div>
     </div>
 
-    <!-- Total Districts -->
-    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+    <!-- Skeleton: Districts -->
+    <div class="skeleton-card bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-sm text-gray-500 mb-1">ស្រុក/ខណ្ឌ</p>
-                <p class="text-3xl font-bold text-gray-800">{{ total_districts }}</p>
+                <div class="skeleton h-4 w-20 mb-2 bg-gray-200 rounded animate-pulse"></div>
+                <div class="skeleton h-8 w-16 bg-gray-300 rounded animate-pulse"></div>
             </div>
-            <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
-                <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7">
-                    </path>
-                </svg>
-            </div>
+            <div class="w-12 h-12 bg-gray-200 rounded-lg animate-pulse"></div>
         </div>
     </div>
 
-    <!-- Total Villages -->
-    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+    <!-- Skeleton: Villages -->
+    <div class="skeleton-card bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-sm text-gray-500 mb-1">ភូមិ</p>
-                <p class="text-3xl font-bold text-gray-800">{{ total_villages }}</p>
+                <div class="skeleton h-4 w-16 mb-2 bg-gray-200 rounded animate-pulse"></div>
+                <div class="skeleton h-8 w-20 bg-gray-300 rounded animate-pulse"></div>
             </div>
-            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
-                    </path>
-                </svg>
-            </div>
+            <div class="w-12 h-12 bg-gray-200 rounded-lg animate-pulse"></div>
         </div>
     </div>
 </div>
 
-<!-- Quick Actions -->
+<!-- Quick Actions & Recent Persons -->
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-    <!-- Quick Actions Card -->
+    <!-- Quick Actions Card (Static - Always Visible) -->
     <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <h2 class="text-lg font-semibold text-gray-800 mb-4">សកម្មភាពរហ័ស</h2>
         <div class="grid grid-cols-2 gap-4">
             <a href="{% url 'citizen:person_create' %}"
-                class="flex items-center gap-3 p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
+                class="flex items-center gap-3 p-4 bg-blue-50 rounded-lg hover:bg-blue-100 hover:scale-105 transition-all duration-200">
                 <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center">
                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -115,7 +80,7 @@
                 </div>
             </a>
             <a href="{% url 'citizen:province_create' %}"
-                class="flex items-center gap-3 p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-colors">
+                class="flex items-center gap-3 p-4 bg-green-50 rounded-lg hover:bg-green-100 hover:scale-105 transition-all duration-200">
                 <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center">
                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -128,7 +93,7 @@
                 </div>
             </a>
             <a href="{% url 'citizen:person_list' %}"
-                class="flex items-center gap-3 p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors">
+                class="flex items-center gap-3 p-4 bg-purple-50 rounded-lg hover:bg-purple-100 hover:scale-105 transition-all duration-200">
                 <div class="w-10 h-10 bg-purple-500 rounded-lg flex items-center justify-center">
                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -141,7 +106,7 @@
                 </div>
             </a>
             <a href="{% url 'citizen:nationality_create' %}"
-                class="flex items-center gap-3 p-4 bg-yellow-50 rounded-lg hover:bg-yellow-100 transition-colors">
+                class="flex items-center gap-3 p-4 bg-yellow-50 rounded-lg hover:bg-yellow-100 hover:scale-105 transition-all duration-200">
                 <div class="w-10 h-10 bg-yellow-500 rounded-lg flex items-center justify-center">
                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -157,57 +122,233 @@
         </div>
     </div>
 
-    <!-- Recent Persons -->
+    <!-- Recent Persons (Dynamic) -->
     <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-semibold text-gray-800">ប្រជាពលរដ្ឋថ្មីៗ</h2>
             <a href="{% url 'citizen:person_list' %}"
                 class="text-blue-600 hover:text-blue-800 text-sm font-medium">មើលទាំងអស់</a>
         </div>
-        {% if recent_persons %}
-        <div class="space-y-3">
-            {% for person in recent_persons %}
-            <a href="{% url 'citizen:person_detail' pk=person.pk %}"
-                class="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 transition-colors">
-                <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden">
-                    {% if person.photo %}
-                    <img src="{{ person.photo.url }}" alt="{{ person.name_kh }}" class="w-full h-full object-cover">
-                    {% else %}
-                    <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                    </svg>
-                    {% endif %}
-                </div>
+        <div id="recent-persons-container" class="space-y-3">
+            <!-- Skeleton: Recent Persons -->
+            {% for i in "12345" %}
+            <div class="skeleton-person flex items-center gap-4 p-3 rounded-lg">
+                <div class="w-10 h-10 bg-gray-200 rounded-full animate-pulse"></div>
                 <div class="flex-1">
-                    <p class="font-medium text-gray-800">{{ person.name_kh }}</p>
-                    <p class="text-sm text-gray-500">{{ person.name_en }}</p>
+                    <div class="skeleton h-4 w-32 mb-1 bg-gray-200 rounded animate-pulse"></div>
+                    <div class="skeleton h-3 w-24 bg-gray-100 rounded animate-pulse"></div>
                 </div>
-                <span
-                    class="text-xs px-2 py-1 rounded-full {% if person.sex == 'M' %}bg-blue-100 text-blue-700{% else %}bg-pink-100 text-pink-700{% endif %}">
-                    {{ person.get_sex_display }}
-                </span>
-            </a>
+                <div class="skeleton h-6 w-12 bg-gray-200 rounded-full animate-pulse"></div>
+            </div>
             {% endfor %}
         </div>
-        {% else %}
-        <div class="text-center py-8">
-            <svg class="w-12 h-12 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
-                </path>
-            </svg>
-            <p class="text-gray-500 mb-4">មិនមានប្រជាពលរដ្ឋនៅឡើយ</p>
-            <a href="{% url 'citizen:person_create' %}"
-                class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                </svg>
-                បន្ថែមប្រជាពលរដ្ឋ
-            </a>
-        </div>
-        {% endif %}
     </div>
 </div>
+
+<!-- Loading Overlay Message -->
+<div id="loadingMessage"
+    class="fixed bottom-4 right-4 bg-blue-600 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 z-50">
+    <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+        </path>
+    </svg>
+    <span>កំពុងទាញយកទិន្នន័យ...</span>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Fetch dashboard data via AJAX
+        fetch('{% url "citizen:dashboard_data" %}')
+            .then(response => response.json())
+            .then(data => {
+                // Hide loading message with fade out
+                const loadingMsg = document.getElementById('loadingMessage');
+                loadingMsg.style.transition = 'opacity 0.3s ease';
+                loadingMsg.style.opacity = '0';
+                setTimeout(() => loadingMsg.style.display = 'none', 300);
+
+                // Render stats cards
+                renderStats(data);
+
+                // Render recent persons
+                renderRecentPersons(data.recent_persons);
+            })
+            .catch(error => {
+                console.error('Error loading dashboard:', error);
+                const loadingMsg = document.getElementById('loadingMessage');
+                loadingMsg.innerHTML = `
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>មានបញ្ហាក្នុងការទាញយកទិន្នន័យ</span>
+                `;
+                loadingMsg.classList.remove('bg-blue-600');
+                loadingMsg.classList.add('bg-red-600');
+            });
+
+        function renderStats(data) {
+            const container = document.getElementById('stats-container');
+            container.innerHTML = `
+                <!-- Total Persons -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 transform transition-all duration-300 hover:scale-105 hover:shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500 mb-1">ប្រជាពលរដ្ឋសរុប</p>
+                            <p class="text-3xl font-bold text-gray-800">${data.total_persons.toLocaleString()}</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                                </path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center gap-4 text-sm">
+                        <span class="text-blue-600">
+                            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                            ប្រុស: ${data.male_count.toLocaleString()}
+                        </span>
+                        <span class="text-pink-600">
+                            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                            ស្រី: ${data.female_count.toLocaleString()}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Provinces -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 transform transition-all duration-300 hover:scale-105 hover:shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500 mb-1">ខេត្ត/រាជធានី</p>
+                            <p class="text-3xl font-bold text-gray-800">${data.total_provinces.toLocaleString()}</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Districts -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 transform transition-all duration-300 hover:scale-105 hover:shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500 mb-1">ស្រុក/ខណ្ឌ</p>
+                            <p class="text-3xl font-bold text-gray-800">${data.total_districts.toLocaleString()}</p>
+                        </div>
+                        <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7">
+                                </path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Villages -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 transform transition-all duration-300 hover:scale-105 hover:shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-500 mb-1">ភូមិ</p>
+                            <p class="text-3xl font-bold text-gray-800">${data.total_villages.toLocaleString()}</p>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                                </path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRecentPersons(persons) {
+            const container = document.getElementById('recent-persons-container');
+
+            if (persons.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8">
+                        <svg class="w-12 h-12 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                            </path>
+                        </svg>
+                        <p class="text-gray-500 mb-4">មិនមានប្រជាពលរដ្ឋនៅឡើយ</p>
+                        <a href="{% url 'citizen:person_create' %}"
+                            class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                            </svg>
+                            បន្ថែមប្រជាពលរដ្ឋ
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = persons.map(person => {
+                const photoHtml = person.photo
+                    ? `<img src="/media/${person.photo}" alt="${person.name_kh}" class="w-full h-full object-cover">`
+                    : `<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                       </svg>`;
+
+                const sexBadge = person.sex === 'M'
+                    ? 'bg-blue-100 text-blue-700'
+                    : 'bg-pink-100 text-pink-700';
+                const sexLabel = person.sex === 'M' ? 'ប្រុស' : 'ស្រី';
+
+                return `
+                    <a href="/citizen/persons/${person.person_id}/"
+                        class="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 transition-all duration-200 hover:scale-[1.02]">
+                        <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden">
+                            ${photoHtml}
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-gray-800">${person.name_kh}</p>
+                            <p class="text-sm text-gray-500">${person.name_en || ''}</p>
+                        </div>
+                        <span class="text-xs px-2 py-1 rounded-full ${sexBadge}">
+                            ${sexLabel}
+                        </span>
+                    </a>
+                `;
+            }).join('');
+        }
+    });
+</script>
+
+<style>
+    @keyframes pulse {
+
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.5;
+        }
+    }
+
+    .animate-pulse {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+</style>
 {% endblock %}

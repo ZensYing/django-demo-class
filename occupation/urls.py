@@ -6,6 +6,7 @@ app_name = 'occupation'
 urlpatterns = [
     # Dashboard
     path('', views.dashboard, name='dashboard'),
+    path('analytics/', views.analytics, name='analytics'),
     
     # Occupation Types
     path('types/', views.occupation_type_list, name='occupation_type_list'),
