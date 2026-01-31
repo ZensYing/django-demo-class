@@ -44,7 +44,22 @@
             {% endif %}
 
             <div class="p-6">
-                {% if wizard.steps.current == 'generator' %}
+                {% if wizard.steps.current == 'welcome' %}
+                <!-- Step: Welcome -->
+                <div class="text-center mb-6">
+                    <div
+                        class="inline-flex items-center justify-center w-12 h-12 bg-blue-100 text-blue-600 rounded-full mb-4 shadow-sm">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-800 mb-2">ចាប់ផ្តើមការរៀបចំ</h2>
+                    <p class="text-gray-500">ការការពារគណនីរបស់អ្នកគឺជារឿងសំខាន់។ ចុច "បន្ត" ដើម្បីចាប់ផ្តើម។</p>
+                </div>
+                <div class="hidden">{{ wizard.form }}</div>
+
+                {% elif wizard.steps.current == 'method' %}
                 <!-- Step 1: Choose Method -->
                 <div class="text-center mb-6">
                     <div
@@ -78,7 +93,7 @@
                     {% endfor %}
                 </div>
 
-                {% elif wizard.steps.current == 'setup' %}
+                {% elif wizard.steps.current == 'generator' %}
                 <!-- Step 2: Scan QR Code -->
                 <div class="text-center mb-6">
                     <div
